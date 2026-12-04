@@ -9,7 +9,7 @@
     { href: "/diversification", label: "How many stocks?", members: true },
     { href: "/held", label: "Would you have held?", members: true },
     { href: "/moat", label: "Moat test", members: true },
-    { href: "/kelly", label: "Kelly sizer", members: true },
+    { href: "/kelly", label: "Kelly sizer", members: true, admin: true },
     { href: "/books", label: "Shelf Compass", members: true },
     { href: "/academy", label: "Academy", members: true, admin: true }
   ];

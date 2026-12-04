@@ -556,8 +556,13 @@ console.log("Payout checks passed.");
   const env = { ACCESS_SECRET: "s" }, req = (p, s) => new Request("https://x.test" + p, { headers: s ? { cookie: "tc_member=" + s.value } : {} });
   const member = await makeSession("s", { kind: "member", email: "m@example.com", exp: Date.now() + 864e5 });
   for (const p of ["/kelly", "/books", "/books/shelf.js"]) assert.equal((await gate(req(p), env)).status, 302, p + " needs a member");
+  // the Kelly sizer is admin-only until it's released
+  const envA = { ACCESS_SECRET: "s", ADMIN_EMAIL: "boss@example.com" };
+  const adminS = await makeSession("s", { kind: "admin", email: "boss@example.com", exp: Date.now() + 864e5 });
+  assert.equal(await gate(req("/kelly", adminS), envA), null, "admin can open the Kelly sizer");
   assert.equal((await gate(req("/api/search?cover=1&t=x"), env)).status, 401);
-  for (const p of ["/kelly", "/books", "/api/search?cover=1"]) assert.equal(await gate(req(p, member), env), null, p + " open to members");
+  assert.equal((await gate(req("/kelly", member), envA)).status, 302, "members can't open the Kelly sizer yet");
+  for (const p of ["/books", "/api/search?cover=1"]) assert.equal(await gate(req(p, member), env), null, p + " open to members");
   const mw = readFileSync(new URL("../middleware.js", import.meta.url), "utf8");
   for (const p of ['"/kelly"', '"/books/:path*"']) assert.ok(mw.includes(p), "middleware matches " + p);
   assert.ok(readdirSync(new URL("../api/", import.meta.url)).length <= 11, "11 functions at most, so middleware still fits the Hobby plan's 12");
