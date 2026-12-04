@@ -261,7 +261,7 @@ document.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => {
 function hue(t) { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 175 + (h % 60); }
 function surname(a) { const f = String(a).replace(/\(.*?\)/g, "").split(/,| and /)[0].trim().split(/\s+/); return f[f.length - 1]; }
 function coverHtml(b) {
-  const src = "/api/cover?t=" + encodeURIComponent(b.t) + "&a=" + encodeURIComponent(b.a);
+  const src = "/api/search?cover=1&t=" + encodeURIComponent(b.t) + "&a=" + encodeURIComponent(b.a);
   return `<span class="fb" style="--h:${hue(b.t)}"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></span>` +
     `<img src="${src}" alt="Cover of ${esc(b.t)}" loading="lazy" decoding="async" onload="if(this.naturalWidth>40)this.classList.add('ok')" onerror="this.remove()">`;
 }

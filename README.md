@@ -43,8 +43,8 @@ a permanent 80% loss. Then it bets a fraction of Kelly and caps one position at 
 ## Shelf Compass
 
 Books live in `public/books/shelf.js`, one line each with six scores from 0 to 100, the year, the
-page count and a short summary. To add a book, add a line. Covers come from `/api/cover`
-(`lib/covers.js`), which looks the book up on Open Library, then Google Books, and redirects to the
+page count and a short summary. To add a book, add a line. Covers come from `/api/search?cover=1&t=…&a=…`
+(`lib/covers.js`; it shares the search function because the Hobby plan allows 12 functions), which looks the book up on Open Library, then Google Books, and redirects to the
 image; the redirect is cached at the edge for 30 days. If neither has a cover, the page draws one.
 
 # Reverse DCF

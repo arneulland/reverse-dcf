@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import vm from "node:vm";
 import { mockFetch } from "./fixtures.js";
@@ -539,7 +539,7 @@ console.log("Payout checks passed.");
   assert.equal(C.pickGoogle([{ volumeInfo: { title: "Shoe Dog", imageLinks: { thumbnail: "http://books.google.com/x?id=1&edge=curl" } } }], "Shoe Dog"), "https://books.google.com/x?id=1");
   // the endpoint redirects, falls back to Google, and says so when nothing is found
   const realFetch = globalThis.fetch;
-  const call = async (q) => { const out = { h: {} }; const res = { setHeader(k, v) { out.h[k] = v; }, status(c) { out.code = c; return res; }, json(b) { out.body = b; } }; const { default: h } = await import("../api/cover.js"); await h({ query: q }, res); return out; };
+  const call = async (q) => { const out = { h: {} }; const res = { setHeader(k, v) { out.h[k] = v; }, status(c) { out.code = c; return res; }, json(b) { out.body = b; } }; const { default: h } = await import("../api/search.js"); await h({ query: { cover: "1", ...q } }, res); return out; };
   globalThis.fetch = async (u) => String(u).includes("openlibrary") ? new Response(JSON.stringify({ docs: [{ title: "Shoe Dog", author_name: ["Phil Knight"], cover_i: 42 }] })) : new Response("{}", { status: 500 });
   let r = await call({ t: "Shoe Dog", a: "Phil Knight" });
   assert.equal(r.code, 302); assert.equal(r.h.Location, "https://covers.openlibrary.org/b/id/42-L.jpg");
@@ -556,9 +556,10 @@ console.log("Payout checks passed.");
   const env = { ACCESS_SECRET: "s" }, req = (p, s) => new Request("https://x.test" + p, { headers: s ? { cookie: "tc_member=" + s.value } : {} });
   const member = await makeSession("s", { kind: "member", email: "m@example.com", exp: Date.now() + 864e5 });
   for (const p of ["/kelly", "/books", "/books/shelf.js"]) assert.equal((await gate(req(p), env)).status, 302, p + " needs a member");
-  assert.equal((await gate(req("/api/cover?t=x"), env)).status, 401);
-  for (const p of ["/kelly", "/books", "/api/cover"]) assert.equal(await gate(req(p, member), env), null, p + " open to members");
+  assert.equal((await gate(req("/api/search?cover=1&t=x"), env)).status, 401);
+  for (const p of ["/kelly", "/books", "/api/search?cover=1"]) assert.equal(await gate(req(p, member), env), null, p + " open to members");
   const mw = readFileSync(new URL("../middleware.js", import.meta.url), "utf8");
-  for (const p of ['"/kelly"', '"/books/:path*"', '"/api/cover"']) assert.ok(mw.includes(p), "middleware matches " + p);
+  for (const p of ['"/kelly"', '"/books/:path*"']) assert.ok(mw.includes(p), "middleware matches " + p);
+  assert.ok(readdirSync(new URL("../api/", import.meta.url)).length <= 11, "11 functions at most, so middleware still fits the Hobby plan's 12");
   console.log("Cover and access checks passed.");
 }
