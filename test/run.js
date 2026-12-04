@@ -433,3 +433,132 @@ console.log("Payout checks passed.");
   globalThis.fetch = realFetch; delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN;
   console.log("Member overview checks passed.");
 }
+
+// --- Kelly sizer -------------------------------------------------------------------
+{
+  const html = readFileSync(new URL("../public/kelly/index.html", import.meta.url), "utf8");
+  const mk = { exports: {} };
+  vm.runInNewContext(html.match(/<script id="model">([\s\S]*?)<\/script>/)[1], { module: mk, Math });
+  const { kelly, growth, size, risk, capFor, scores } = mk.exports;
+  // continuous Kelly: growth peaks at edge / variance and is back to zero at twice that
+  near(kelly(0.04, 0.09), 0.04 / 0.09, 1e-12, "edge over variance");
+  near(growth(2 * kelly(0.04, 0.09), 0.04, 0.09), 0, 1e-12, "twice Kelly earns nothing extra");
+  near(growth(kelly(0.04, 0.09) / 2, 0.04, 0.09) / growth(kelly(0.04, 0.09), 0.04, 0.09), 0.75, 1e-12, "half Kelly keeps 3/4 of the growth");
+  assert.equal(kelly(-0.01, 0.09), 0, "no edge, no bet");
+  near(capFor(15), 3 / 16, 1e-12, "three equal weights"); near(capFor(0), 0.4, 1e-12, "never above 40%");
+  assert.deepEqual(Object.values(scores({})).map((x) => +x.toFixed(3)), [0.333, 0.667, 0.333, 0.1], "unanswered counts as cautious");
+  const S4 = [0, 1 / 3, 2 / 3, 1], you = { u1: S4[2], u2: S4[1], u3: 0.7, u4: S4[2], u5: 0.1 };
+  const base = { years: 5, cash: 0.04, holdings: 15, fraction: 0.5, conf: 0.85 };
+  // the two examples on the page: same investor, same confidence, very different businesses
+  const lifco = size({ ...base, right: 0.14, wrong: 0, sigma: 0.3, worstFall: 0.4, answers: { b1: 1, b2: 1, b3: S4[2], b4: S4[2], f1: 1, f2: 1, f3: S4[2], f4: S4[2], ...you } });
+  const hims = size({ ...base, right: 0.35, wrong: -0.1, sigma: 0.7, worstFall: 0.8, answers: { b1: S4[1], b2: 0, b3: S4[1], b4: S4[1], f1: S4[1], f2: 0, f3: S4[2], f4: 0, ...you, u4: 0 } });
+  assert.ok(lifco.final > 0.12 && lifco.final <= capFor(15) + 1e-12, "steady compounder gets a real position: " + lifco.final);
+  near(lifco.final, capFor(15), 1e-12, "and is held by the cap");
+  assert.ok(hims.final > 0.01 && hims.final < 0.05, "hyped story gets a small one: " + hims.final);
+  assert.ok(hims.typed.f > 0.4, "as typed, Kelly was large: " + hims.typed.f);
+  assert.ok(hims.p < lifco.p && hims.s > 5 * lifco.s, "weaker evidence and more fragility");
+  near(hims.p, hims.pCap, 1e-12, "the evidence cap binds for the young business");
+  assert.ok(lifco.steps.every((s, i) => i === 0 || s.f <= lifco.steps[i - 1].f + 1e-12), "each step only reduces the size");
+  // the downside floor: half of a 60% fall over five years
+  const fl = size({ ...base, right: 0.15, wrong: 0.02, sigma: 0.3, worstFall: 0.6, answers: {} });
+  near(fl.wrong, Math.pow(0.7, 1 / 5) - 1, 1e-12, "wrong case floored by history");
+  // more holdings, smaller cap
+  const l20 = size({ ...base, holdings: 20, right: 0.14, wrong: 0, sigma: 0.3, worstFall: 0.4, answers: { b1: 1, b2: 1, b3: S4[2], b4: S4[2], f1: 1, f2: 1, f3: S4[2], f4: S4[2], ...you } });
+  near(l20.final, 3 / 21, 1e-12, "20 other stocks cap one at 14%");
+  // risk from price history: a 50% fall and calm months
+  const pts = Array.from({ length: 121 }, (_, i) => [new Date(Date.UTC(2016, i, 1)).toISOString().slice(0, 10), i < 60 ? 100 + i : i < 72 ? 159 - (i - 59) * 6.6 : 80 + (i - 72)]);
+  const rk = risk(pts);
+  assert.ok(rk.worstFall > 0.45 && rk.worstFall < 0.55, "worst fall about half: " + rk.worstFall);
+  assert.ok(rk.years > 9.9 && rk.sigma > 0 && rk.sigma < 0.3, "ten years, modest swings");
+  assert.equal(risk(pts.slice(0, 6)), null, "too short");
+  console.log("Kelly checks passed. Lifco example", (lifco.final * 100).toFixed(1) + "%, Hims & Hers example", (hims.final * 100).toFixed(1) + "%.");
+}
+
+// --- Shelf Compass -------------------------------------------------------------------
+{
+  const read = (f) => readFileSync(new URL("../public/books/" + f, import.meta.url), "utf8");
+  const ctx = { module: { exports: {} }, Math };
+  vm.runInNewContext(read("shelf.js"), ctx);
+  const { SHELF } = ctx.module.exports;
+  const mb = { exports: {} };
+  vm.runInNewContext(read("index.html").match(/<script id="model">([\s\S]*?)<\/script>/)[1], { module: mb, Math });
+  const { match, pick, rank, reasons, weight, era, len, authorKey } = mb.exports;
+  assert.ok(SHELF.length >= 60, "a real shelf: " + SHELF.length);
+  const titles = new Set();
+  for (const b of SHELF) {
+    assert.ok(b.t && b.a && b.s && b.s.length > 60, "complete: " + b.t);
+    assert.ok(!titles.has(b.t), "no duplicates: " + b.t); titles.add(b.t);
+    assert.ok(b.y >= 1900 && b.y <= 2026 && b.pg >= 100 && b.pg <= 1000 && [1, 2, 3].includes(b.r), "year, pages, rating: " + b.t);
+    for (const k of ["L", "T", "F", "N", "P"]) assert.ok(b[k] >= 0 && b[k] <= 100, k + " in range: " + b.t);
+    assert.ok(b.V === null || (b.V >= 0 && b.V <= 100), "V in range or null: " + b.t);
+  }
+  assert.equal(weight(50), 0); assert.equal(weight(54), 0, "small nudges don't count"); assert.equal(weight(0), 1); assert.equal(weight(100), 1);
+  assert.ok(era(1934) < 15 && era(2023) > 95 && len(140) === 0 && len(960) === 100);
+  // no preferences: the essentials lead
+  const none = pick(SHELF, {}, [], 5);
+  assert.equal(none.length, 5); assert.ok(none.every((r) => r.b.r === 3 && r.fit === null));
+  // beginners get short, friendly books
+  const beg = pick(SHELF, { L: 0, G: 0 }, [], 5);
+  assert.ok(beg.every((r) => r.b.L <= 30 && r.b.pg <= 320), "beginner picks: " + beg.map((r) => r.b.t));
+  // quality investors don't get deep value
+  const q = pick(SHELF, { V: 0, L: 70 }, [], 5);
+  assert.ok(q.every((r) => r.b.V !== null && r.b.V <= 40), "quality picks: " + q.map((r) => r.b.t));
+  assert.ok(reasons(q[0]).includes("Quality and growth"), "reason names the slider");
+  // psychology fans get psychology
+  assert.ok(pick(SHELF, { N: 100 }, [], 5).every((r) => r.b.N >= 80));
+  // one book per author, and books already read are skipped
+  const mind = pick(SHELF, { N: 90, P: 90 }, [], 8);
+  assert.equal(new Set(mind.map((r) => authorKey(r.b))).size, mind.length, "one per author");
+  const skipFirst = pick(SHELF, { N: 90, P: 90 }, [mind[0].b.t], 5);
+  assert.ok(!skipFirst.some((r) => r.b.t === mind[0].b.t), "read book is left out");
+  // a book that sits exactly on the sliders matches perfectly
+  const b0 = SHELF[0];
+  near(match(b0, { L: b0.L, T: b0.T, F: b0.F, N: b0.N, V: b0.V, P: b0.P }).fit, 1, 1e-12, "perfect fit");
+  assert.equal(rank(SHELF, {}).length, SHELF.length);
+  console.log("Shelf Compass checks passed:", SHELF.length, "books.");
+}
+
+// --- book covers ---------------------------------------------------------------------
+{
+  const C = await import("../lib/covers.js");
+  assert.equal(C.norm("The Outsiders: Eight Unconventional CEOs"), "outsiders");
+  assert.equal(C.norm("Thinking, Fast and Slow"), "thinking fast and slow");
+  assert.equal(C.norm("The great crash, 1929"), "great crash 1929");
+  assert.equal(C.surname("Warren Buffett, edited by Lawrence Cunningham"), "Buffett");
+  assert.equal(C.surname("Adam Smith (George Goodman)"), "Smith");
+  assert.equal(C.surname("Fred Schwed Jr."), "Schwed");
+  const docs = [
+    { title: "The Outsiders", author_name: ["S. E. Hinton"], cover_i: 1, edition_count: 300 },
+    { title: "Summary of The Outsiders", author_name: ["Someone"], cover_i: 2, edition_count: 3 },
+    { title: "The Outsiders", author_name: ["William N. Thorndike"], cover_i: 3, edition_count: 9 },
+    { title: "The Outsiders", author_name: ["William Thorndike"], cover_i: 4, edition_count: 12 },
+  ];
+  assert.equal(C.pickOpenLibrary(docs, "The Outsiders", "William Thorndike"), "https://covers.openlibrary.org/b/id/4-L.jpg", "right author, most editions");
+  assert.equal(C.pickOpenLibrary([{ title: "7 Powers: The Foundations of Business Strategy", author_name: ["Hamilton Helmer"], cover_i: 7 }], "7 Powers", "Hamilton Helmer"), "https://covers.openlibrary.org/b/id/7-L.jpg", "subtitle in the title");
+  assert.equal(C.pickOpenLibrary([{ title: "Valuation", author_name: ["Tim Koller"] }], "Valuation", "Tim Koller"), null, "no cover id");
+  assert.equal(C.pickGoogle([{ volumeInfo: { title: "Shoe Dog", imageLinks: { thumbnail: "http://books.google.com/x?id=1&edge=curl" } } }], "Shoe Dog"), "https://books.google.com/x?id=1");
+  // the endpoint redirects, falls back to Google, and says so when nothing is found
+  const realFetch = globalThis.fetch;
+  const call = async (q) => { const out = { h: {} }; const res = { setHeader(k, v) { out.h[k] = v; }, status(c) { out.code = c; return res; }, json(b) { out.body = b; } }; const { default: h } = await import("../api/cover.js"); await h({ query: q }, res); return out; };
+  globalThis.fetch = async (u) => String(u).includes("openlibrary") ? new Response(JSON.stringify({ docs: [{ title: "Shoe Dog", author_name: ["Phil Knight"], cover_i: 42 }] })) : new Response("{}", { status: 500 });
+  let r = await call({ t: "Shoe Dog", a: "Phil Knight" });
+  assert.equal(r.code, 302); assert.equal(r.h.Location, "https://covers.openlibrary.org/b/id/42-L.jpg");
+  globalThis.fetch = async (u) => String(u).includes("openlibrary") ? new Response("down", { status: 503 }) : new Response(JSON.stringify({ items: [{ volumeInfo: { title: "Shoe Dog", imageLinks: { thumbnail: "http://g/x" } } }] }));
+  r = await call({ t: "Shoe Dog", a: "Phil Knight" });
+  assert.equal(r.code, 302); assert.equal(r.h.Location, "https://g/x", "Google fallback");
+  globalThis.fetch = async () => new Response(JSON.stringify({ docs: [], items: [] }));
+  r = await call({ t: "Nothing", a: "Nobody" });
+  assert.equal(r.code, 404);
+  assert.equal((await call({})).code, 400);
+  globalThis.fetch = realFetch;
+  // the new pages are members only
+  const { gate, makeSession } = await import("../lib/access.js");
+  const env = { ACCESS_SECRET: "s" }, req = (p, s) => new Request("https://x.test" + p, { headers: s ? { cookie: "tc_member=" + s.value } : {} });
+  const member = await makeSession("s", { kind: "member", email: "m@example.com", exp: Date.now() + 864e5 });
+  for (const p of ["/kelly", "/books", "/books/shelf.js"]) assert.equal((await gate(req(p), env)).status, 302, p + " needs a member");
+  assert.equal((await gate(req("/api/cover?t=x"), env)).status, 401);
+  for (const p of ["/kelly", "/books", "/api/cover"]) assert.equal(await gate(req(p, member), env), null, p + " open to members");
+  const mw = readFileSync(new URL("../middleware.js", import.meta.url), "utf8");
+  for (const p of ['"/kelly"', '"/books/:path*"', '"/api/cover"']) assert.ok(mw.includes(p), "middleware matches " + p);
+  console.log("Cover and access checks passed.");
+}
