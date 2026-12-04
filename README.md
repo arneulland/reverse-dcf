@@ -11,6 +11,8 @@ Torghatten Capital's tool platform. Each tool is one page under `public/`:
 | `/held` | Members only. Would you have held: every big fall in a stock's history, and what selling cost |
 | `/moat` | Members only. Moat test (Dorsey, 7 Powers) and 12-question checklist, saved in the browser |
 | `/compounding` | Members only. Compounding calculator, the web version of `Compounding.xlsx` |
+| `/kelly` | Members only. Kelly sizer: position size from the odds, after a reality check on overconfidence, fragility and portfolio size |
+| `/books` | Members only. Shelf Compass: eight sliders pick five books from a curated shelf in `public/books/shelf.js` |
 
 Shared look and header live in `public/assets/tc.css` and `public/assets/tc.js`.
 To add a tool, add `public/<name>/index.html`, load those two files, and add a
@@ -28,6 +30,22 @@ link in `TOOLS` in `tc.js` and a card in `public/index.html`.
 Each source gets 0 to 100 points on a log scale (`ANCHORS`), and the score is a
 weighted average (`WEIGHTS`) of the sources that answered. Sources that fail are
 shown as unavailable rather than breaking the score.
+
+## Kelly sizer
+
+All in `public/kelly/index.html`; the model is the `<script id="model">` block and is tested in
+`test/run.js`. Kelly for a stock is roughly expected return above cash divided by variance. Before
+sizing, the answers pull the stated confidence toward 50% (calibration), cap it by the business's
+record, trim a bold upside, floor the downside at half the worst historical fall, and add a chance of
+a permanent 80% loss. Then it bets a fraction of Kelly and caps one position at three equal weights,
+40% at most. Picking a stock fills the worst fall and the yearly swings from `/api/history`.
+
+## Shelf Compass
+
+Books live in `public/books/shelf.js`, one line each with six scores from 0 to 100, the year, the
+page count and a short summary. To add a book, add a line. Covers come from `/api/search?cover=1&t=…&a=…`
+(`lib/covers.js`; it shares the search function because the Hobby plan allows 12 functions), which looks the book up on Open Library, then Google Books, and redirects to the
+image; the redirect is cached at the edge for 30 days. If neither has a cover, the page draws one.
 
 # Reverse DCF
 

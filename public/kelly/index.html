@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How big should the bet be? | Torghatten Capital</title>
+<meta name="description" content="Kelly position sizing that checks your confidence against the evidence before it sizes the position.">
+<meta name="theme-color" content="#03060E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tc.css">
+<style>
+main{max-width:860px}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;font-size:14px;color:var(--muted)}
+.loaded{margin-top:12px;padding:12px 14px;border-left:2px solid var(--glow);background:var(--surface);border-radius:0 8px 8px 0;font-size:14px}
+.loaded b{font-weight:600}
+.loaded .x{margin-left:8px}
+
+.part{margin-top:34px}
+.part>h2{font-size:24px}
+.part>.hint{color:var(--muted);font-size:14.5px;margin-top:4px;max-width:62ch}
+.ctlgrid{display:grid;gap:20px 32px;margin-top:20px}
+@media(min-width:620px){.ctlgrid{grid-template-columns:1fr 1fr}}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;gap:10px}
+.ctl output{font-weight:600;font-family:var(--display);font-size:17px;white-space:nowrap}
+.ctl input[type=range]{width:100%;accent-color:var(--glow);margin:8px 0 0;height:24px}
+.ctl .note{font-size:12.5px;color:var(--muted);margin-top:2px}
+.ctl select{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:#0B1426;padding:9px 10px}
+
+.group{margin-top:26px}
+.group h3{font:600 12px/1 var(--body);letter-spacing:.26em;text-transform:uppercase;color:var(--glow);margin:0 0 4px}
+.group>.hint{color:var(--muted);font-size:13.5px;max-width:62ch}
+.qa{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.qa:first-of-type{border-top:0;padding-top:4px}
+.qa .q{font-size:15.5px}
+.qa .q small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;text-align:left}
+.opts button:hover{border-color:var(--glow)}
+.opts button[aria-pressed="true"]{background:var(--glow);border-color:var(--glow);color:#050A16;font-weight:600}
+.qa .data{margin-top:8px;font-size:12.5px;color:var(--glow)}
+.progress{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px;color:var(--muted)}
+.progress span.bar{flex:1;height:6px;border-radius:999px;background:var(--surface);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--glow);box-shadow:0 0 12px rgba(var(--glow-rgb),.8);transition:width .3s}
+
+.answer{margin-top:36px;padding:26px 24px;border:1px solid rgba(var(--glow-rgb),.5);border-radius:20px;
+  background:radial-gradient(90% 120% at 85% 120%,rgba(var(--glow-rgb),.22),transparent 60%),linear-gradient(180deg,#0B1428,#070C1A)}
+.answer .lead{font-family:var(--display);font-size:19px}
+.answer .big{font-family:var(--display);font-weight:700;font-size:clamp(64px,18vw,112px);line-height:.95;letter-spacing:-.02em;color:#fff;margin:8px 0 6px;
+  text-shadow:0 0 18px rgba(var(--glow-rgb),.85),0 0 60px rgba(var(--glow-rgb),.45)}
+.answer .big small{font-size:.26em;color:var(--muted);font-weight:500;letter-spacing:0;margin-left:.2em;text-shadow:none}
+.answer .big.zero{color:var(--muted);text-shadow:none}
+.answer .tail{font-size:17px;max-width:58ch}
+.answer .act{margin-top:10px;font-size:15px;max-width:60ch}
+.answer .act b{font-weight:600;color:var(--glow)}
+.flags{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.flags li{position:relative;padding:10px 12px 10px 34px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:rgba(3,6,14,.35)}
+.flags li::before{content:"!";position:absolute;left:11px;top:10px;width:16px;height:16px;border-radius:50%;background:var(--down);color:#050A16;font:700 11px/16px var(--body);text-align:center}
+.flags li.info::before{content:"i";background:var(--glow)}
+.answer .facts{margin-top:22px}
+
+.steps{margin-top:6px;display:grid;gap:12px}
+.st{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:baseline}
+.st .t{font-size:14.5px;font-weight:600}
+.st .v{font-family:var(--display);font-weight:600;font-size:17px;text-align:right}
+.st .d{grid-column:1/-1;color:var(--muted);font-size:13px;max-width:64ch}
+.st .b{grid-column:1/-1;height:8px;border-radius:999px;background:var(--surface);overflow:hidden;margin-top:4px}
+.st .b i{display:block;height:100%;background:rgba(var(--glow-rgb),.55);border-radius:999px;transition:width .3s}
+.st.final .b i{background:var(--glow);box-shadow:0 0 12px rgba(var(--glow-rgb),.8)}
+.st.final .v{color:var(--glow)}
+.st.same .b i{background:rgba(var(--glow-rgb),.3)}
+
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin:0 0 10px}
+.legend span::before{content:"";display:inline-block;width:18px;height:0;border-top:2px solid var(--c);margin-right:6px;vertical-align:4px}
+.legend span.dash::before{border-top-style:dashed}
+.legend span.zone::before{height:10px;border:0;background:var(--c);vertical-align:-1px;width:14px;border-radius:2px}
+
+.gurus{display:grid;gap:12px;margin-top:6px}
+@media(min-width:620px){.gurus{grid-template-columns:1fr 1fr}}
+.guru{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02)}
+.guru .n{font:600 11px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--glow)}
+.guru h4{font:600 19px/1.2 var(--display);margin:8px 0 6px}
+.guru p{color:var(--muted);font-size:14px}
+.guru q{font-style:italic;color:var(--ink)}
+.guru .use{display:block;margin-top:8px;font-size:13px;color:var(--ink)}
+.guru .src{display:block;margin-top:8px;font-size:12px;color:#6F7A8C}
+.pill{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;display:flex;gap:10px;align-items:center;padding:10px 18px;border-radius:999px;text-decoration:none;
+  background:rgba(5,10,22,.92);border:1px solid rgba(var(--glow-rgb),.6);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 24px rgba(var(--glow-rgb),.25);font-size:14px;backdrop-filter:blur(6px);white-space:nowrap}
+.pill b{font:700 20px/1 var(--display);color:var(--glow)}
+.answer.waiting{border-color:var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))}
+.how p{color:var(--muted);font-size:14.5px;max-width:66ch}
+.how p+p{margin-top:10px}
+.how b{color:var(--ink);font-weight:600}
+.how code{font-size:13px;background:var(--surface);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body data-accent="cyan">
+<main>
+  <div id="tc-top" data-nav></div>
+  <script src="/assets/tc.js"></script>
+
+  <header class="intro">
+    <span class="eyebrow">Position sizing · Tool</span>
+    <h1>How big should <em>the bet be?</em></h1>
+    <p>The Kelly criterion turns the odds of a bet into a position size. It's only as good as the odds you give it, and most of us are surer than we should be. Answer the questions, and the tool checks your confidence against the evidence before it sizes the position.</p>
+  </header>
+
+  <section class="part" aria-labelledby="h1s">
+    <h2 id="h1s">1. The stock</h2>
+    <p class="hint">Optional. Pick the stock to fill in its worst fall and how much it swings from the price history. You can also skip this and answer those two questions yourself.</p>
+    <div class="search">
+      <input id="q" type="search" placeholder="Company name or ticker, for example NORBT.OL" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+      <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="loaded" id="loaded" hidden></div>
+    <div class="examples">
+      <span>See how it works</span>
+      <button class="chip" type="button" data-ex="lifco">Example: Lifco</button>
+      <button class="chip" type="button" data-ex="hims">Example: Hims &amp; Hers</button>
+      <button class="linkbtn" type="button" id="reset">Start over</button>
+    </div>
+    <p class="status" id="exNote" hidden>Both examples use the same investor, 85% sure, so only the answers about the business differ. They're illustrations of how the questions work, not a verdict on either company.</p>
+  </section>
+
+  <section class="part" aria-labelledby="h2s">
+    <h2 id="h2s">2. Your bet</h2>
+    <p class="hint">Think in yearly returns over your holding period, the way you'd think about the IRR at today's price.</p>
+    <div class="ctlgrid">
+      <div class="ctl"><label for="rC"><span>How sure are you the thesis plays out?</span><output id="oC"></output></label><input id="rC" type="range" min="30" max="95" step="5"><div class="note">Your gut number. The tool will test it.</div></div>
+      <div class="ctl"><label for="rY"><span>Holding period</span><output id="oY"></output></label><input id="rY" type="range" min="2" max="10" step="1"></div>
+      <div class="ctl"><label for="rR"><span>If you're right: return a year</span><output id="oR"></output></label><input id="rR" type="range" min="0" max="50" step="1"><div class="note">Including dividends, from today's price.</div></div>
+      <div class="ctl"><label for="rW"><span>If you're wrong: return a year</span><output id="oW"></output></label><input id="rW" type="range" min="-40" max="10" step="1"><div class="note">The thesis fails, but the company survives.</div></div>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h3s">
+    <h2 id="h3s">3. Reality check</h2>
+    <p class="hint">Facts about the business set how sure anyone can reasonably be. Questions about you decide how much of your own confidence to trust. Unanswered questions count as cautious answers.</p>
+    <div class="progress"><span class="bar"><i id="prog"></i></span><span id="progT"></span></div>
+    <div id="groups"></div>
+  </section>
+
+  <section class="part" aria-labelledby="h4s">
+    <h2 id="h4s">4. Your portfolio</h2>
+    <div class="ctlgrid">
+      <div class="ctl"><label for="rN"><span>Other stocks you own</span><output id="oN"></output></label><input id="rN" type="range" min="0" max="40" step="1"><div class="note" id="nNote"></div></div>
+      <div class="ctl"><label for="rH"><span>This stock's weight today</span><output id="oH"></output></label><input id="rH" type="range" min="0" max="40" step="0.5"><div class="note">Zero if it's a new position.</div></div>
+      <div class="ctl"><label for="selF"><span>How much of Kelly to bet</span></label>
+        <select id="selF"><option value="0.25">Quarter Kelly: the cautious choice</option><option value="0.5">Half Kelly: recommended</option><option value="1">Full Kelly: only if your odds are exact</option></select>
+        <div class="note">Your odds are estimates, so betting less than Kelly is the standard advice.</div></div>
+      <div class="ctl"><label for="rK"><span>What cash earns a year</span><output id="oK"></output></label><input id="rK" type="range" min="0" max="7" step="0.5"><div class="note">Kelly measures the stock against the safe alternative.</div></div>
+    </div>
+  </section>
+
+  <section class="answer" id="answer" aria-live="polite">
+    <p class="lead" id="aLead"></p>
+    <p class="big" id="aBig"></p>
+    <p class="tail" id="aTail"></p>
+    <p class="act" id="aAct"></p>
+    <ul class="flags" id="flags"></ul>
+    <dl class="facts">
+      <div class="fact"><dt>Odds after the check</dt><dd id="fP"></dd><small id="fPs"></small></div>
+      <div class="fact"><dt>Expected return</dt><dd id="fM"></dd><small id="fMs"></small></div>
+      <div class="fact"><dt>Swings a year</dt><dd id="fS"></dd><small id="fSs"></small></div>
+      <div class="fact"><dt>Full Kelly</dt><dd id="fK"></dd><small id="fKs"></small></div>
+    </dl>
+  </section>
+
+  <section class="block">
+    <h3>From your numbers to the suggestion</h3>
+    <p class="hint">Each step changes one input and sizes the position again. The bar shows the size after that step.</p>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section class="block">
+    <h3>Too little costs growth. Too much costs more.</h3>
+    <p class="hint">Extra growth a year for your whole portfolio, against keeping the money in cash, by position size. The peak is full Kelly. Past twice Kelly you'd do worse than cash, even with the right odds.</p>
+    <div class="legend"><span style="--c:var(--glow)">After the reality check</span><span class="dash" style="--c:var(--muted)" id="lgTyped">As you typed it</span><span class="zone" style="--c:rgba(255,156,133,.22)">Worse than cash</span></div>
+    <div class="chartwrap" id="cw"><svg id="chart" role="img" aria-label="Portfolio growth by position size"></svg><div class="tip" id="tip" hidden></div></div>
+  </section>
+
+  <section class="block">
+    <h3>What the investors and the research say</h3>
+    <p class="hint">Where the rules in this tool come from.</p>
+    <div class="gurus" id="gurus"></div>
+  </section>
+
+  <section class="block how">
+    <h3>How it works</h3>
+    <p><b>The Kelly bet.</b> For stocks, Kelly is close to your expected return above cash divided by the stock's variance: <code>edge ÷ swings²</code>. The tool builds the expected return from three outcomes: right, wrong and a black swan. The variance is the stock's yearly swings plus the spread between those outcomes.</p>
+    <p><b>Calibrating confidence.</b> Your stated odds are pulled toward a coin flip. If you haven't tracked your record, only about half of your confidence above 50% counts. Following the company for years, knowing the bear case and having a good record let more of it count.</p>
+    <p><b>The evidence cap.</b> The answers about the business cap the odds at between 55% and 88%. A young, unproven business can't support high confidence however sure you feel.</p>
+    <p><b>Upside and downside.</b> Thin evidence trims the upside above cash by up to half, because forecasts from the inside view run bold. The yearly loss if you're wrong is never kinder than half the stock's worst fall spread over the holding period.</p>
+    <p><b>Black swans.</b> The fragility answers set the chance of a permanent 80% loss, from 1% over five years for a sturdy business to 16% for a fragile one.</p>
+    <p><b>The portfolio cap.</b> Kelly sizes one bet as if it were your only one. Your other stocks compete for the same money, so no position goes above three equal weights, or 40% in any case.</p>
+    <p>The thresholds are judgment calls built on the research below, not laws. Change the answers and watch which ones move the result.</p>
+  </section>
+
+  <a class="pill" id="pill" href="#answer" hidden>Suggested position <b id="pillV"></b><span aria-hidden="true">↓</span></a>
+
+  <footer>
+    <p>From <a href="https://torghattencapital.substack.com">Torghatten Capital</a>. Your answers stay in this browser.</p>
+    <p>This is a calculator, not investment advice.</p>
+  </footer>
+</main>
+
+<script id="model">
+// ---- Kelly sizing model (pure; tested in test/run.js) -----------------------
+var CAUTIOUS = 1 / 3, SWAN_LOSS = 0.8;
+function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
+function avg(a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; }
+// Answers are 0..1 (1 = strongest) or null when unanswered.
+function scores(a) {
+  a = a || {};
+  var v = function (k) { return a[k] == null ? CAUTIOUS : a[k]; };
+  return {
+    E: avg([v("b1"), v("b2"), v("b3"), v("b4")]),                                  // evidence
+    Z: 1 - (0.25 * v("f1") + 0.35 * v("f2") + 0.2 * v("f3") + 0.2 * v("f4")),       // fragility
+    U: avg([v("u1"), v("u2"), v("u3"), v("u4")]),                                  // understanding
+    C: a.u5 == null ? 0.1 : a.u5,                                                  // calibration record
+  };
+}
+// Continuous Kelly: expected return above cash divided by variance.
+function kelly(mu, sigma2) { return sigma2 > 0 ? Math.max(0, mu / sigma2) : 0; }
+// Expected extra log growth a year for the whole portfolio at position size f.
+function growth(f, mu, sigma2) { return f * mu - (f * f * sigma2) / 2; }
+// Outcomes: [{ p, r }] with yearly returns. Variance adds the spread between outcomes.
+function edge(sc, cash, sigma) {
+  var m = sc.reduce(function (s, o) { return s + o.p * o.r; }, 0);
+  var spread = sc.reduce(function (s, o) { return s + o.p * (o.r - m) * (o.r - m); }, 0);
+  return { m: m, mu: m - cash, sigma2: sigma * sigma + spread };
+}
+function capFor(holdings) { return Math.min(0.4, 3 / (holdings + 1)); }
+// i: conf, right, wrong (yearly), years, cash, sigma, worstFall (0..1), holdings, fraction, answers
+function size(i) {
+  var sc0 = scores(i.answers), E = sc0.E, Z = sc0.Z, U = sc0.U, C = sc0.C;
+  var Y = i.years, steps = [];
+  function run(key, p, right, wrong, s) {
+    var sc = [{ p: p * (1 - s), r: right }, { p: (1 - p) * (1 - s), r: wrong }];
+    if (s > 0) sc.push({ p: s, r: Math.pow(1 - SWAN_LOSS, 1 / Y) - 1 });
+    var e = edge(sc, i.cash, i.sigma);
+    var st = { key: key, f: Math.min(1, kelly(e.mu, e.sigma2)), raw: kelly(e.mu, e.sigma2), m: e.m, mu: e.mu, sigma2: e.sigma2, p: p, right: right, wrong: wrong, s: s };
+    steps.push(st);
+    return st;
+  }
+  var typed = run("typed", i.conf, i.right, i.wrong, 0);
+  // 1. calibrate toward a coin flip: k is the share of confidence above 50% that counts
+  var k = 0.5 + 0.25 * U + 0.15 * C;
+  var pCal = 0.5 + (i.conf - 0.5) * k;
+  run("calibrated", pCal, i.right, i.wrong, 0);
+  // 2. the business's record caps how sure anyone can be
+  var pCap = 0.55 + 0.33 * E, p = Math.min(pCal, pCap);
+  run("evidence", p, i.right, i.wrong, 0);
+  // 3. bold forecasts: trim the upside above cash when evidence is thin
+  var trim = 0.5 + 0.5 * E;
+  var right = i.right > i.cash ? i.cash + (i.right - i.cash) * trim : i.right;
+  run("upside", p, right, i.wrong, 0);
+  // 4. the loss if wrong is no kinder than half the worst fall, over the holding period
+  var floor = Math.pow(1 - (i.worstFall || 0) / 2, 1 / Y) - 1;
+  var wrong = Math.min(i.wrong, floor);
+  run("downside", p, right, wrong, 0);
+  // 5. black swan: a permanent loss of 80%, 1% to 16% over five years
+  var s5 = 0.01 + 0.15 * Math.pow(clamp(Z, 0, 1), 1.6);
+  var s = 1 - Math.pow(1 - s5, Y / 5);
+  var adj = run("swan", p, right, wrong, s);
+  var full = adj.f, cap = capFor(i.holdings);
+  var bet = full * i.fraction, final = Math.min(bet, cap);
+  steps.push({ key: "fraction", f: bet });
+  steps.push({ key: "cap", f: final, cap: cap });
+  return { E: E, Z: Z, U: U, C: C, k: k, pCal: pCal, pCap: pCap, p: p, right: right, wrong: wrong, floor: floor, s: s,
+    typed: typed, adj: adj, full: full, bet: bet, cap: cap, final: final, low: Math.min(full * 0.25, cap), steps: steps };
+}
+// Price history [[isoDate, close], ...] monthly, oldest first -> worst fall and yearly swings over the last ten years.
+function risk(points) {
+  var cut = points.length ? Date.parse(points[points.length - 1][0]) - 10 * 365.25 * 864e5 : 0;
+  var P = points.filter(function (x) { return Date.parse(x[0]) >= cut && x[1] > 0; });
+  if (P.length < 13) return null;
+  var peak = 0, worst = 0, rets = [];
+  for (var j = 0; j < P.length; j++) {
+    var c = P[j][1];
+    if (c > peak) peak = c; else worst = Math.max(worst, 1 - c / peak);
+    if (j) rets.push(Math.log(c / P[j - 1][1]));
+  }
+  var mu = avg(rets), v = rets.reduce(function (s, x) { return s + (x - mu) * (x - mu); }, 0) / (rets.length - 1);
+  return { worstFall: worst, sigma: Math.sqrt(v * 12), years: (Date.parse(P[P.length - 1][0]) - Date.parse(P[0][0])) / (365.25 * 864e5) };
+}
+if (typeof module !== "undefined") module.exports = { scores: scores, kelly: kelly, growth: growth, edge: edge, size: size, risk: risk, capFor: capFor };
+</script>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (v, dp = 0) => new Intl.NumberFormat("en-US", { maximumFractionDigits: dp, minimumFractionDigits: dp }).format(v);
+const pct = (v, dp = 0) => (v == null || !isFinite(v) ? "n/a" : (v < -0.00005 ? "−" : "") + fmt(Math.abs(v) * 100, dp) + "%");
+const spct = (v, dp = 0) => (Math.abs(v) < 0.5 * Math.pow(10, -dp - 2) ? "" : v > 0 ? "+" : "−") + fmt(Math.abs(v) * 100, dp) + "%";
+const sz = (f) => f >= 0.0995 || f === 0 ? pct(f, 0) : pct(f, 1);
+const an = (txt) => (/^(8|11|18)/.test(txt) ? "an " : "a ") + txt;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---- questions --------------------------------------------------------------------
+const STEP4 = [0, 1 / 3, 2 / 3, 1];
+const GROUPS = [
+  { key: "b", title: "The business", hint: "How much evidence is there that this business works? This caps the odds.", qs: [
+    { id: "b1", q: "How long has it been consistently profitable?", o: ["Not yet, or under 2 years", "2 to 5 years", "5 to 10 years", "Over 10 years, through a recession"] },
+    { id: "b2", q: "Return on capital over the last five years?", o: ["Under 10%, or no five-year record", "10 to 15%", "15 to 20%", "Above 20%, every year"] },
+    { id: "b3", q: "How do customers buy?", o: ["One-off purchases or hits", "Repeat, but they can leave easily", "Repeat, with switching costs or contracts", "Mission-critical and recurring"] },
+    { id: "b4", q: "What keeps competitors out?", o: ["Nothing I can name", "Brand or a head start", "Switching costs, scale or network effects", "All that, and it held through a downturn"] },
+  ] },
+  { key: "f", title: "What could break it", hint: "Fragility sets the chance of a black swan and how bad the downside can get.", qs: [
+    { id: "f1", q: "Share of profit from the biggest product or customer?", o: ["More than half", "25 to 50%", "10 to 25%", "Under 10%"] },
+    { id: "f2", q: "Could a regulator, court or law change break the business model?", o: ["Yes, it's a live risk today", "It's possible", "Unlikely", "Hard to imagine"] },
+    { id: "f3", q: "Balance sheet?", o: ["Needs new money, or debt above 4× earnings", "Debt 2 to 4× earnings", "Debt under 2× earnings", "Net cash"] },
+    { id: "f4", q: "Worst fall in the share price in the last ten years?", hint: "Fill this from the price history by picking the stock above.", o: ["More than 70%, or listed under 5 years", "50 to 70%", "30 to 50%", "Less than 30%"], falls: [0.8, 0.6, 0.4, 0.25] },
+    { id: "v1", q: "How much does the share price swing?", hint: "Not scored. It sets the swings in the Kelly formula.", o: ["Calm, like a utility", "Like an average stock", "More than most", "Wild: halving in months is normal"], sigma: [0.2, 0.3, 0.45, 0.7] },
+  ] },
+  { key: "u", title: "You", hint: "How much of your own confidence to trust.", qs: [
+    { id: "u1", q: "How long have you followed the company?", o: ["Under 3 months", "3 to 12 months", "1 to 3 years", "3+ years, including a bad stretch"] },
+    { id: "u2", q: "Could you write the bear case so well that a bear would sign it?", o: ["Not really", "Roughly", "Yes", "Yes, and I've read the bears' research"] },
+    { id: "u3", q: "Why is the price where it is?", o: ["I'm not sure", "The market is missing something obvious", "I know the market's worry, and why I disagree", "I can name the fact that would prove me wrong"], vals: [0, 0.2, 0.7, 1] },
+    { id: "u4", q: "How much is the stock talked about?", hint: "The attention score in Members' Corner measures this.", o: ["Everyone's talking about it", "More than usual", "About normal", "Hardly anyone covers it"] },
+    { id: "u5", q: "When you've felt this sure before, how often were you right?", o: ["I've never kept track", "Less often than I expected", "About as often as I expected", "I keep a record, and it matches"], vals: [0.1, 0, 0.6, 1] },
+  ] },
+];
+const QS = GROUPS.flatMap((g) => g.qs);
+const Q = Object.fromEntries(QS.map((q) => [q.id, q]));
+
+// ---- state --------------------------------------------------------------------------
+const DEFAULTS = { conf: 0.75, years: 5, right: 0.15, wrong: -0.05, holdings: 15, current: 0, fraction: 0.5, cash: 0.04, ans: {}, stock: null };
+let S = JSON.parse(JSON.stringify(DEFAULTS));
+const KEY = "tc-kelly-v1";
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function restore() { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && typeof v === "object") S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), v); } catch (e) {} }
+
+const you = { u1: 2, u2: 1, u3: 2, u4: 2, u5: 0 };
+const EXAMPLES = {
+  lifco: { conf: 0.85, years: 5, right: 0.14, wrong: 0, ans: { b1: 3, b2: 3, b3: 2, b4: 2, f1: 3, f2: 3, f3: 2, f4: 2, v1: 1, ...you }, stock: { name: "Lifco (example)" } },
+  hims: { conf: 0.85, years: 5, right: 0.35, wrong: -0.1, ans: { b1: 1, b2: 0, b3: 1, b4: 1, f1: 1, f2: 0, f3: 2, f4: 0, v1: 3, ...you, u4: 0 }, stock: { name: "Hims & Hers (example)" } },
+};
+
+function answerVal(id) {
+  const i = S.ans[id];
+  if (i == null) return null;
+  const q = Q[id];
+  return (q.vals || STEP4)[i];
+}
+function inputs() {
+  const answers = {};
+  for (const q of QS) if (q.id !== "v1") answers[q.id] = answerVal(q.id);
+  const st = S.stock || {};
+  // A chosen answer beats the price history, and the history beats the cautious default.
+  // Under five years of history counts as the most fragile answer.
+  let worstFall = 0.6;
+  if (S.ans.f4 != null) worstFall = Q.f4.falls[S.ans.f4];
+  else if (st.worstFall != null) {
+    const short = st.years < 5;
+    worstFall = short ? Math.max(st.worstFall, 0.7) : st.worstFall;
+    answers.f4 = short || worstFall > 0.7 ? 0 : worstFall > 0.5 ? 1 / 3 : worstFall > 0.3 ? 2 / 3 : 1;
+  }
+  const sigma = S.ans.v1 != null ? Q.v1.sigma[S.ans.v1] : st.sigma != null ? st.sigma : 0.35;
+  return { conf: S.conf, right: S.right, wrong: S.wrong, years: S.years, cash: S.cash, sigma, worstFall, holdings: S.holdings, fraction: S.fraction, answers };
+}
+
+// ---- render questions -------------------------------------------------------------------
+function drawQuestions() {
+  $("groups").innerHTML = GROUPS.map((g) => `
+    <div class="group" role="group" aria-labelledby="g-${g.key}">
+      <h3 id="g-${g.key}">${g.title}</h3><p class="hint">${g.hint}</p>
+      ${g.qs.map((q) => `<div class="qa" data-q="${q.id}"><p class="q" id="q-${q.id}">${q.q}${q.hint ? `<small>${q.hint}</small>` : ""}</p>
+        <div class="opts" role="group" aria-labelledby="q-${q.id}">${q.o.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</div>
+        <p class="data" id="d-${q.id}" hidden></p></div>`).join("")}
+    </div>`).join("");
+}
+$("groups").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-i]"); if (!b) return;
+  const id = b.closest("[data-q]").dataset.q, i = +b.dataset.i;
+  S.ans[id] = S.ans[id] === i ? null : i;
+  if (S.ans[id] == null) delete S.ans[id];
+  update();
+});
+
+function syncInputs() {
+  $("rC").value = S.conf * 100; $("rY").value = S.years; $("rR").value = S.right * 100; $("rW").value = S.wrong * 100;
+  $("rN").value = S.holdings; $("rH").value = S.current * 100; $("selF").value = String(S.fraction); $("rK").value = S.cash * 100;
+}
+const bind = (id, fn) => ($(id).oninput = (e) => { fn(+e.target.value); update(); });
+bind("rC", (v) => (S.conf = v / 100)); bind("rY", (v) => (S.years = v)); bind("rR", (v) => (S.right = v / 100)); bind("rW", (v) => (S.wrong = v / 100));
+bind("rN", (v) => (S.holdings = v)); bind("rH", (v) => (S.current = v / 100)); bind("rK", (v) => (S.cash = v / 100));
+$("selF").onchange = (e) => { S.fraction = +e.target.value; update(); };
+
+document.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = () => {
+  const ex = EXAMPLES[b.dataset.ex];
+  S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), { holdings: S.holdings, current: 0, fraction: S.fraction, cash: S.cash }, JSON.parse(JSON.stringify(ex)));
+  $("q").value = ""; $("status").textContent = ""; $("exNote").hidden = false;
+  syncInputs(); update();
+  $("answer").scrollIntoView({ behavior: "smooth", block: "start" });
+}));
+$("reset").onclick = () => { S = JSON.parse(JSON.stringify(DEFAULTS)); $("q").value = ""; $("status").textContent = ""; $("exNote").hidden = true; syncInputs(); update(); };
+
+// ---- update ----------------------------------------------------------------------------
+let R = null;
+function update() {
+  const inp = inputs();
+  R = size(inp);
+  save();
+  // labels
+  $("oC").textContent = pct(S.conf); $("oY").textContent = S.years + " years";
+  $("oR").textContent = spct(S.right); $("oW").textContent = spct(S.wrong);
+  $("oN").textContent = S.holdings; $("oH").textContent = sz(S.current); $("oK").textContent = pct(S.cash, 1);
+  $("nNote").textContent = "Cap for one position: " + pct(R.cap, 0) + (S.holdings ? ", three times an equal weight" + (R.cap >= 0.4 ? ", but never above 40%" : "") + "." : ", Buffett's partnership maximum.");
+  // answers
+  let done = 0;
+  for (const q of QS) {
+    const box = document.querySelector(`[data-q="${q.id}"]`);
+    box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.i === S.ans[q.id])));
+    if (S.ans[q.id] != null) done++;
+  }
+  const st = S.stock || {};
+  const fromData = (id, text) => { const d = $("d-" + id); d.hidden = !text; d.textContent = text || ""; };
+  fromData("f4", st.worstFall != null ? "From the price history: worst fall " + pct(-st.worstFall) + (st.years < 5 ? ", with under five years of history" : " in ten years") + (S.ans.f4 != null ? ". Your answer overrides it." : ". Used unless you pick an answer.") : "");
+  fromData("v1", st.sigma != null ? "From the price history: swings of about " + pct(st.sigma) + " a year" + (S.ans.v1 != null ? ". Your answer overrides it." : ". Used unless you pick an answer.") : "");
+  const auto = (st.worstFall != null && S.ans.f4 == null ? 1 : 0) + (st.sigma != null && S.ans.v1 == null ? 1 : 0);
+  $("prog").style.width = ((done + auto) / QS.length) * 100 + "%";
+  $("progT").textContent = (done + auto) + " of " + QS.length + " answered";
+  renderAnswer(inp, QS.length - done - auto);
+  renderSteps(inp);
+  showLoaded();
+  drawChart();
+  pillVis();
+}
+
+function started() { return !!S.stock || Object.keys(S.ans).length > 0; }
+function renderAnswer(inp, open) {
+  const name = (S.stock && S.stock.name) || "this stock";
+  $("aLead").textContent = "Suggested position in " + name;
+  $("answer").classList.toggle("waiting", !started());
+  if (!started()) {
+    $("aBig").innerHTML = "?<small>% of your portfolio</small>"; $("aBig").classList.add("zero");
+    $("aTail").textContent = "Answer the reality check, or pick a stock, to see a suggestion. Or load an example above to see how it works.";
+    $("aAct").textContent = ""; $("flags").innerHTML = "";
+    ["fP", "fPs", "fM", "fMs", "fS", "fSs", "fK", "fKs"].forEach((id) => ($(id).textContent = id.length === 2 ? "–" : ""));
+    $("pill").hidden = true;
+    return;
+  }
+  $("pillV").textContent = sz(R.final);
+  const zero = R.final < 0.0005;
+  $("aBig").innerHTML = (zero ? "0" : sz(R.final).replace("%", "")) + "<small>% of your portfolio</small>";
+  $("aBig").classList.toggle("zero", zero);
+  const fr = S.fraction === 1 ? "full" : S.fraction === 0.5 ? "half" : "quarter";
+  $("aTail").textContent = zero
+    ? "After the reality check, the odds don't beat cash. Wait for a lower price, more evidence, or a better idea."
+    : "That's " + fr + " Kelly after the reality check" + (R.final < R.bet - 1e-9 ? ", held down by the portfolio cap" : "") + ". " +
+      (S.fraction > 0.25 ? "Quarter Kelly would be " + sz(R.low) + "." : "Half Kelly would be " + sz(Math.min(R.full / 2, R.cap)) + ".");
+  const gap = R.final - S.current;
+  $("aAct").innerHTML = zero && S.current > 0 ? "You hold " + sz(S.current) + " today. The odds as you've described them don't support holding it."
+    : S.current === 0 ? (zero ? "" : "It's a new position, so buy about <b>" + sz(R.final) + "</b>.")
+    : Math.abs(gap) < 0.005 ? "You hold " + sz(S.current) + " today, which is about right."
+    : gap > 0 ? "You hold " + sz(S.current) + " today, so add about <b>" + sz(gap) + "</b>."
+    : "You hold " + sz(S.current) + " today, more than the odds support. Consider trimming toward <b>" + sz(R.final) + "</b>.";
+
+  const F = [];
+  if (R.typed.raw >= 0.9) F.push(["", "As you typed it, Kelly says to put " + (R.typed.raw >= 1 ? "everything, and more," : pct(R.typed.raw)) + " into this one stock. That usually means the inputs are too rosy, not that the bet is that good."]);
+  if (R.p < S.conf - 0.1) F.push(["", "You said " + pct(S.conf) + " sure. " + (R.pCap < R.pCal ? "The business's record supports at most " + pct(R.pCap) + "." : "Calibrated for how sure people usually turn out to be, that's about " + pct(R.p) + ".")]);
+  if (R.wrong < S.wrong - 0.0005) F.push(["", "Your downside of " + spct(S.wrong) + " a year is kinder than the stock's history. After a worst fall of " + pct(-inp.worstFall) + ", the tool assumes " + spct(R.wrong) + " a year if you're wrong."]);
+  if (R.s >= 0.06) F.push(["", "What could break it adds " + an(pct(R.s)) + " chance of a permanent 80% loss over " + S.years + " years."]);
+  if (R.final < R.bet - 1e-9) F.push(["info", "With " + S.holdings + (S.holdings === 1 ? " other stock" : " other stocks") + ", the cap for one position is " + pct(R.cap) + "."]);
+  if (open > 0) F.push(["info", open + (open === 1 ? " question is" : " questions are") + " unanswered and counted as cautious answers."]);
+  $("flags").innerHTML = F.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("");
+
+  const a = R.adj, pr = R.p * (1 - R.s), pw = (1 - R.p) * (1 - R.s);
+  $("fP").textContent = pct(pr) + " right";
+  $("fPs").textContent = pct(pw) + " wrong, " + pct(R.s, R.s < 0.1 ? 1 : 0) + " black swan";
+  $("fM").textContent = spct(a.m, 1);
+  $("fMs").textContent = "a year, against " + pct(S.cash, 1) + " in cash";
+  $("fS").textContent = pct(Math.sqrt(a.sigma2));
+  $("fSs").textContent = "price swings plus the spread of outcomes";
+  $("fK").textContent = sz(R.full);
+  $("fKs").textContent = "before betting a fraction and the cap";
+}
+
+function renderSteps(inp) {
+  const st = Object.fromEntries(R.steps.map((s) => [s.key, s]));
+  const max = Math.max(0.02, ...R.steps.map((s) => s.f));
+  const rows = [
+    ["typed", "Your numbers as typed", pct(S.conf) + " sure, " + spct(S.right) + " a year if right, " + spct(S.wrong) + " if wrong."],
+    ["calibrated", "Confidence calibrated", pct(S.conf) + " becomes " + pct(R.pCal) + ". People who feel this sure are right less often than they think. " + (R.k > 0.7 ? "Your answers about yourself let most of your confidence count." : "Your answers about yourself let about " + pct(R.k) + " of your confidence above 50% count.")],
+    ["evidence", "Capped by the evidence", R.pCap < R.pCal ? "The business's record supports at most " + pct(R.pCap) + ", so the odds drop to " + pct(R.p) + "." : "Not binding: the record supports up to " + pct(R.pCap) + "."],
+    ["upside", "Upside trimmed", R.right < S.right - 0.0005 ? spct(S.right, 1) + " becomes " + spct(R.right, 1) + " a year. The thinner the evidence, the more a bold forecast is trimmed." : "Unchanged."],
+    ["downside", "Downside checked against history", R.wrong < S.wrong - 0.0005 ? spct(S.wrong, 1) + " becomes " + spct(R.wrong, 1) + " a year, half the worst fall of " + pct(-inp.worstFall) + " spread over " + S.years + " years." : "Unchanged: your downside is already at least as harsh as half the worst fall."],
+    ["swan", "Black-swan risk added", an(pct(R.s, 1)).replace(/^a/, "A") + " chance of a permanent 80% loss over " + S.years + " years. This is full Kelly."],
+    ["fraction", (S.fraction === 1 ? "Full" : S.fraction === 0.5 ? "Half" : "Quarter") + " Kelly", S.fraction === 1 ? "No reduction. Only sensible if your odds are exact, and they aren't." : S.fraction === 0.5 ? "Half the size gives about three quarters of the growth, with far smaller swings." : "A quarter of the size keeps almost half of the growth, and the swings small."],
+    ["cap", "Portfolio cap", R.final < R.bet - 1e-9 ? "Held at " + pct(R.cap) + " with " + S.holdings + (S.holdings === 1 ? " other stock." : " other stocks.") : "Not binding: the cap is " + pct(R.cap) + " with " + S.holdings + (S.holdings === 1 ? " other stock." : " other stocks.")],
+  ];
+  let prev = null;
+  $("steps").innerHTML = rows.map(([k, t, d]) => {
+    const f = st[k].f, same = prev != null && Math.abs(f - prev) < 0.0005;
+    prev = f;
+    const raw = k === "typed" && st[k].raw > 1 ? " (" + fmt(st[k].raw * 100, 0) + "% before the no-borrowing limit)" : "";
+    return `<div class="st${k === "cap" ? " final" : ""}${same ? " same" : ""}"><span class="t">${t}</span><span class="v">${sz(f)}</span><span class="d">${esc(d + raw)}</span><span class="b"><i style="width:${Math.max(0.5, (f / max) * 100)}%"></i></span></div>`;
+  }).join("");
+}
+
+// ---- growth chart ---------------------------------------------------------------------------
+function drawChart() {
+  const svg = $("chart"), wrap = $("cw");
+  const W = Math.max(300, wrap.clientWidth - 20), H = 280, L = 52, Rm = 14, T = 14, B = 36;
+  const css = getComputedStyle(document.body), c = (n) => css.getPropertyValue(n).trim(), glow = c("--glow-rgb");
+  const A = R.adj, Tp = R.typed;
+  const kA = kelly(A.mu, A.sigma2), kT = kelly(Tp.mu, Tp.sigma2);
+  const xmax = Math.min(1, Math.max(0.2, 2.3 * kA, 1.15 * R.final, Math.min(1, 1.15 * kT) * (kT < 3 * Math.max(kA, 0.02) ? 1 : 0)));
+  const gA = (f) => growth(f, A.mu, A.sigma2), gT = (f) => growth(f, Tp.mu, Tp.sigma2);
+  const peakA = Math.max(0.002, gA(Math.min(kA, 1))), peakT = Math.max(0, gT(Math.min(kT, xmax)));
+  let hi = Math.max(peakA * 1.3, Math.min(peakT, peakA * 3) * 1.1), lo = gA(xmax);
+  if (kA > 0.001) lo = Math.max(Math.min(lo, -peakA * 0.6), -hi * 1.2);
+  else hi = Math.max(hi, -lo * 0.3, 0.005);
+  const x = (f) => L + (f / xmax) * (W - L - Rm), y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B);
+  let h = `<defs><clipPath id="clip"><rect x="${L}" y="${T}" width="${W - L - Rm}" height="${H - T - B}"/></clipPath></defs>`;
+  // worse than cash
+  const z = 2 * kA;
+  if (z < xmax) h += `<rect x="${x(z)}" y="${T}" width="${x(xmax) - x(z)}" height="${H - T - B}" fill="rgba(255,156,133,.12)"/>`;
+  // grid
+  const span = hi - lo, step = span > 0.12 ? 0.05 : span > 0.05 ? 0.02 : span > 0.02 ? 0.01 : 0.005;
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
+    const zero = Math.abs(v) < 1e-9;
+    h += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="${c("--line")}" stroke-width="${zero ? 1.6 : 1}"/>`;
+    h += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${zero ? "Cash" : spct(v, step < 0.01 ? 1 : 0)}</text>`;
+  }
+  const fit = Math.max(3, Math.floor((W - L - Rm) / 58)), xs = [0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5].find((st) => xmax / st <= fit) || 0.5;
+  for (let j = 0; j * xs <= xmax + 1e-9; j++) h += `<text x="${x(j * xs)}" y="${H - B + 18}" text-anchor="middle">${pct(j * xs, xs === 0.025 ? 1 : 0)}</text>`;
+  const N = 120, path = (g) => "M" + Array.from({ length: N + 1 }, (_, i) => { const f = (i / N) * xmax; return x(f).toFixed(1) + "," + y(g(f)).toFixed(1); }).join("L");
+  h += `<g clip-path="url(#clip)"><path d="${path(gT)}" fill="none" stroke="${c("--muted")}" stroke-width="1.6" stroke-dasharray="5 5"/>`;
+  h += `<path d="${path(gA)}" fill="none" stroke="${c("--glow")}" stroke-width="2.4"/></g>`;
+  $("lgTyped").textContent = "As you typed it" + (kT > xmax ? ", peaking off the chart at " + (kT >= 1 ? "100% or more" : sz(kT)) : "");
+  // markers
+  const mark = (f, label, strong, dy) => {
+    if (f > xmax + 1e-9) return;
+    h += `<line x1="${x(f)}" x2="${x(f)}" y1="${T}" y2="${H - B}" stroke="rgba(${glow},${strong ? .7 : .3})" stroke-dasharray="${strong ? "" : "3 4"}"/>`;
+    h += `<circle cx="${x(f)}" cy="${y(gA(f))}" r="${strong ? 6.5 : 4.5}" fill="${strong ? "#fff" : c("--glow")}" ${strong ? `style="filter:drop-shadow(0 0 8px rgba(${glow},.9))"` : ""}/>`;
+    const anchor = x(f) > W - 90 ? "end" : x(f) < L + 50 ? "start" : "middle";
+    h += `<text x="${x(f) + (anchor === "end" ? -6 : anchor === "start" ? 6 : 0)}" y="${T + 12 + dy}" text-anchor="${anchor}" style="fill:${strong ? c("--ink") : c("--muted")}">${label}</text>`;
+  };
+  if (kA > 0.001) mark(Math.min(kA, 1), "Full Kelly " + sz(Math.min(kA, 1)), false, 0);
+  mark(R.final, "Suggested " + sz(R.final), true, Math.abs(x(R.final) - x(Math.min(kA, 1))) < 90 ? 16 : 0);
+  h += `<rect x="${L}" y="${T}" width="${W - L - Rm}" height="${H - T - B}" fill="transparent" id="hit"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = h;
+  const tip = $("tip");
+  svg.onmousemove = (e) => {
+    const box = svg.getBoundingClientRect(), px = ((e.clientX - box.left) / box.width) * W;
+    if (px < L || px > W - Rm) { tip.hidden = true; return; }
+    const f = ((px - L) / (W - L - Rm)) * xmax, g = gA(f);
+    tip.hidden = false;
+    tip.textContent = sz(f) + " in this stock: " + spct(g, 2) + " a year " + (g >= 0 ? "above" : "below") + " cash";
+    const wb = wrap.getBoundingClientRect();
+    tip.style.left = Math.min(wb.width - 140, Math.max(140, e.clientX - wb.left)) + "px";
+    tip.style.top = (e.clientY - wb.top - 10) + "px";
+  };
+  svg.onmouseleave = () => (tip.hidden = true);
+}
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawChart, 150); });
+
+// ---- research cards -------------------------------------------------------------------------
+const GURUS = [
+  { n: "1956", name: "John Kelly", text: "A Bell Labs scientist showed that betting a fixed fraction of your wealth, set by your edge and the odds, gives the fastest growth over time. Bet more and you grow slower, however good the odds.", use: "In this tool: the formula itself.", src: "A New Interpretation of Information Rate, Bell System Technical Journal, 1956" },
+  { n: "Use less than Kelly", name: "Ed Thorp", text: "Thorp used Kelly to beat blackjack, then ran a hedge fund with it. For stocks, Kelly is roughly edge divided by variance. With colleagues he showed that half Kelly keeps about three quarters of the growth, and that betting twice Kelly brings growth down to the risk-free rate.", use: "In this tool: edge ÷ swings², half Kelly by default, and the shaded zone in the chart.", src: "Thorp, The Kelly Criterion in Blackjack, Sports Betting and the Stock Market, 2006. MacLean, Thorp and Ziemba, Good and Bad Properties of the Kelly Criterion, 2010" },
+  { n: "Bet seldom, bet big", name: "Charlie Munger", text: "On the few horseplayers who beat the pari-mutuel system:", quote: "The wise ones bet heavily when the world offers them that opportunity. They bet big when they have the odds. And the rest of the time, they don't.", use: "In this tool: big sizes are possible, but only when the evidence supports the odds.", src: "A Lesson on Elementary Worldly Wisdom, USC Business School, 1994" },
+  { n: "Up to 40%", name: "Warren Buffett", text: "Buffett told his partners he might put up to 40% of the partnership in one security, but only with an extremely high probability that the facts and reasoning were right, and a very low probability that anything could drastically change the value.", use: "In this tool: the 40% ceiling, and the fragility questions.", src: "Buffett Partnership letter, 1965" },
+  { n: "Few bets, big bets", name: "Mohnish Pabrai", text: "Pabrai applies the Kelly formula to stocks in The Dhandho Investor, and treats it as an upper bound for concentrated bets on a few low-risk, high-uncertainty ideas.", use: "In this tool: Kelly as a ceiling, not a target.", src: "The Dhandho Investor, 2007" },
+  { n: "Overconfidence", name: "Fischhoff, Slovic and Lichtenstein", text: "People who said they were 100% sure of an answer were right 70 to 85% of the time. In a later review of nearly 15,000 judgments, ranges people were 98% sure of held 68% of the time.", use: "In this tool: your confidence is pulled toward a coin flip.", src: "Journal of Experimental Psychology, 1977. Lichtenstein, Fischhoff and Phillips, 1982" },
+  { n: "Bold forecasts", name: "Kahneman and Lovallo", text: "Decision makers judge each case on its own story, the inside view, and their forecasts come out too optimistic. The cure is the outside view: start from how similar cases usually turn out.", use: "In this tool: the evidence cap and the trimmed upside.", src: "Timid Choices and Bold Forecasts, Management Science, 1993" },
+  { n: "Most stocks lag", name: "Hendrik Bessembinder", text: "From 1991 to 2020, 55% of US stocks and 57% of stocks elsewhere returned less over their lives than one-month Treasury bills. A few big winners made up for all the rest.", use: "In this tool: a thesis being right is not the default.", src: "Bessembinder et al., Do Global Stocks Outperform US Treasury Bills?, 2023" },
+];
+$("gurus").innerHTML = GURUS.map((g) => `<div class="guru"><span class="n">${esc(g.n)}</span><h4>${esc(g.name)}</h4><p>${esc(g.text)}${g.quote ? ` <q>${esc(g.quote)}</q>` : ""}</p><span class="use">${esc(g.use)}</span><span class="src">${esc(g.src)}</span></div>`).join("");
+
+// ---- stock search -------------------------------------------------------------------------------
+async function api(path) {
+  const res = await fetch(path, { headers: { Accept: "application/json" } });
+  if (!(res.headers.get("content-type") || "").includes("json")) throw new Error("api_down");
+  const body = await res.json();
+  if (!res.ok) { const e = new Error(body.error || "error"); e.status = res.status; throw e; }
+  return body;
+}
+let hits = [], active = -1, stimer;
+function closeSuggest() { $("suggest").hidden = true; $("q").setAttribute("aria-expanded", "false"); active = -1; }
+function showSuggest() {
+  const ul = $("suggest"); ul.innerHTML = "";
+  hits.forEach((h, i) => {
+    const li = document.createElement("li");
+    li.setAttribute("role", "option"); li.setAttribute("aria-selected", String(i === active));
+    li.innerHTML = `<span><span class="sym">${esc(h.symbol)}</span> ${esc(h.name)}</span><span class="ex">${esc(h.exchange)}</span>`;
+    li.onmousedown = (e) => { e.preventDefault(); load(h.symbol); };
+    ul.append(li);
+  });
+  ul.hidden = !hits.length; $("q").setAttribute("aria-expanded", String(!!hits.length));
+}
+$("q").addEventListener("input", () => {
+  clearTimeout(stimer);
+  const q = $("q").value.trim();
+  if (!q) { hits = []; closeSuggest(); return; }
+  stimer = setTimeout(async () => { try { hits = (await api("/api/search?q=" + encodeURIComponent(q))).results || []; active = -1; showSuggest(); } catch (e) { hits = []; closeSuggest(); } }, 200);
+});
+$("q").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" && hits.length) { active = (active + 1) % hits.length; showSuggest(); e.preventDefault(); }
+  else if (e.key === "ArrowUp" && hits.length) { active = (active - 1 + hits.length) % hits.length; showSuggest(); e.preventDefault(); }
+  else if (e.key === "Escape") closeSuggest();
+  else if (e.key === "Enter") { e.preventDefault(); const h = hits[active >= 0 ? active : 0]; const v = h ? h.symbol : $("q").value.trim().toUpperCase(); if (v) load(v); }
+});
+$("q").addEventListener("blur", () => setTimeout(closeSuggest, 100));
+let seq = 0;
+async function load(sym) {
+  const my = ++seq;
+  closeSuggest(); $("q").value = sym;
+  $("status").textContent = "Fetching the price history for " + sym + "…";
+  try {
+    const d = await api("/api/history?symbol=" + encodeURIComponent(sym));
+    if (my !== seq) return;
+    const r = risk(d.points);
+    if (!r) throw Object.assign(new Error("short"), { status: 404 });
+    $("status").textContent = "";
+    $("exNote").hidden = true;
+    const keepAns = S.stock && S.stock.symbol === d.symbol ? S.ans : Object.fromEntries(Object.entries(S.ans).filter(([k]) => k[0] === "u"));
+    delete keepAns.f4; delete keepAns.v1;
+    S.ans = keepAns;
+    S.stock = { symbol: d.symbol, name: d.name, worstFall: r.worstFall, sigma: r.sigma, years: r.years };
+    update();
+  } catch (e) {
+    if (my !== seq) return;
+    $("status").textContent = e.status === 404 || e.status === 400 ? "No price history found for “" + sym + "”. Check the ticker, including the exchange suffix (for example .OL or .ST), or answer the two questions yourself." : "The price history isn't reachable right now. Answer the two questions yourself, or try again in a minute.";
+  }
+}
+function showLoaded() {
+  const st = S.stock;
+  const el = $("loaded");
+  if (!st || st.sigma == null) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<b>${esc(st.name)}</b> · ${esc(st.symbol)}. Worst fall ${pct(-st.worstFall)}${st.years < 5 ? " in " + fmt(st.years, 1) + " years of history" : " in ten years"}, swings of about ${pct(st.sigma)} a year. <button class="linkbtn x" type="button" id="clearStock">Clear</button>`;
+  $("clearStock").onclick = () => { S.stock = null; $("q").value = ""; update(); };
+}
+// The pill shows the suggestion while the answer box is off screen, below the questions.
+let answerSeen = false, answerBelow = true;
+function pillVis() { $("pill").hidden = !started() || answerSeen || !answerBelow; }
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver((es) => { const e = es[es.length - 1]; answerSeen = e.isIntersecting; answerBelow = e.boundingClientRect.top > 0; pillVis(); }).observe($("answer"));
+}
+
+// ---- start ---------------------------------------------------------------------------------------
+restore(); drawQuestions(); syncInputs(); update();
+const t = new URLSearchParams(location.search).get("t");
+if (t) load(t.toUpperCase());
+</script>
+</body>
+</html>
