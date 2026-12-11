@@ -12,7 +12,7 @@ Torghatten Capital's tool platform. Each tool is one page under `public/`:
 | `/moat` | Members only. Moat test (Dorsey, 7 Powers) and 12-question checklist, saved in the browser |
 | `/compounding` | Members only. Compounding calculator, the web version of `Compounding.xlsx` |
 | `/kelly` | Members only. Kelly sizer: position size from the odds, after a reality check on overconfidence, fragility and portfolio size |
-| `/books` | Members only. Shelf Compass: eight sliders pick five books from a curated shelf in `public/books/shelf.js` |
+| `/books` | Members only. Shelf Compass: the [Next Read](https://github.com/arneulland/next-read) book finder, with 500+ books, roles, topics, recommenders and six sliders |
 
 Shared look and header live in `public/assets/tc.css` and `public/assets/tc.js`.
 To add a tool, add `public/<name>/index.html`, load those two files, and add a
@@ -42,10 +42,22 @@ a permanent 80% loss. Then it bets a fraction of Kelly and caps one position at 
 
 ## Shelf Compass
 
-Books live in `public/books/shelf.js`, one line each with six scores from 0 to 100, the year, the
-page count and a short summary. To add a book, add a line. Covers come from `/api/search?cover=1&t=…&a=…`
-(`lib/covers.js`; it shares the search function because the Hobby plan allows 12 functions), which looks the book up on Open Library, then Google Books, and redirects to the
-image; the redirect is cached at the edge for 30 days. If neither has a cover, the page draws one.
+Shelf Compass is the same app as [Next Read](https://github.com/arneulland/next-read), in the Members' Corner look.
+These five files in `public/books/` are copies of the files with the same names in that repository, and
+aren't edited here: `books.js` (the catalog), `covers.js` (the chosen covers), `i18n.js` (English and
+Norwegian text), `model.js` (the matching) and `app.js` (the page).
+
+What differs on this site lives in two files of its own:
+
+- `tc-text.js` replaces a few texts, such as the page title and the footer.
+- `books.css` is Next Read's layout in the night palette.
+
+To bring in new books or changes from Next Read, copy the five files over again and run `npm test`. The
+test checks the catalog, that every text has a Norwegian version, and that `index.html` has every element
+`app.js` looks for. If Next Read's `index.html` gains new elements, add them to `public/books/index.html` too.
+
+Covers come from Open Library: `covers.js` holds a checked cover for most books, and the page looks up the
+rest in the visitor's browser.
 
 # Reverse DCF
 

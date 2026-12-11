@@ -4,347 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shelf Compass | Torghatten Capital</title>
-<meta name="description" content="Move eight sliders toward what you want to read, and get five books on investing, business and judgment.">
+<meta name="description" content="Say what you're in the mood for and get 25 books, from novels to business and investing classics, including picks by Warren Buffett, Charlie Munger and Nicolai Tangen.">
 <meta name="theme-color" content="#03060E">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://covers.openlibrary.org">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tc.css">
-<style>
-main{max-width:980px}
-.dials{display:grid;gap:22px 36px;margin-top:30px}
-@media(min-width:640px){.dials{grid-template-columns:1fr 1fr}}
-.dial .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
-.dial .top b{font-weight:600}
-.dial output{font-size:13px;color:var(--muted);text-align:right}
-.dial output.on{color:var(--glow);font-weight:600}
-.dial input[type=range]{width:100%;accent-color:var(--glow);margin:8px 0 0;height:24px}
-.dial .ends{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
-.dial .ends span:last-child{text-align:right}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center;font-size:14px;color:var(--muted)}
-
-.res-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:44px}
-.res-head h2{font-size:28px}
-.res-head p{color:var(--muted);font-size:14px}
-.books{display:grid;gap:18px;margin-top:18px;grid-template-columns:repeat(2,1fr)}
-@media(min-width:620px){.books{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:900px){.books{grid-template-columns:repeat(5,1fr)}}
-.book{display:flex;flex-direction:column;gap:8px;min-width:0}
-.book .open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;border-radius:12px}
-.book .open:focus-visible{outline:2px solid var(--glow);outline-offset:4px}
-.cover{position:relative;aspect-ratio:2/3;border-radius:6px 10px 10px 6px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);transition:transform .25s,box-shadow .25s;background:#0B1426}
-.book .open:hover .cover{box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 30px rgba(var(--glow-rgb),.25)}
-@media (prefers-reduced-motion:no-preference){.book .open:hover .cover{transform:translateY(-4px)}}
-.cover .fb{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:26% 11% 14%;color:#F4EEE2;
-  background:linear-gradient(160deg,hsl(var(--h) 45% 30%),hsl(var(--h) 55% 14%))}
-.cover .fb::before{content:"";position:absolute;left:7%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.12)}
-.cover .fb b{font:600 clamp(14px,1.6vw,18px)/1.15 var(--display)}
-.cover .fb i{font:italic 12px/1.3 var(--display);color:rgba(244,238,226,.75)}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
-.cover img.ok{opacity:1}
-.cover .m{position:absolute;right:6px;top:6px;z-index:2;font:600 11.5px/1 var(--body);padding:5px 7px;border-radius:999px;background:rgba(3,6,14,.78);color:var(--glow);border:1px solid rgba(var(--glow-rgb),.45);backdrop-filter:blur(4px)}
-.book h3{font-size:16.5px;line-height:1.2}
-.book .by{font-size:13px;color:var(--muted)}
-.tags{display:flex;flex-wrap:wrap;gap:5px}
-.tags span{font-size:11.5px;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
-.book .readit{align-self:flex-start;margin-top:auto;font-size:12.5px;color:var(--muted)}
-.book .readit:hover{color:var(--glow)}
-.readnote{margin-top:14px;font-size:13px;color:var(--muted)}
-
-dialog{width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 40px);padding:0;border:1px solid rgba(var(--glow-rgb),.4);border-radius:20px;background:linear-gradient(180deg,#0D1830,#070C1A);color:var(--ink);box-shadow:0 30px 90px rgba(0,0,0,.7)}
-dialog::backdrop{background:rgba(3,6,14,.72);backdrop-filter:blur(3px)}
-.dlg{display:grid;gap:22px;padding:24px;overflow:auto;max-height:calc(100vh - 42px)}
-@media(min-width:620px){.dlg{grid-template-columns:200px 1fr}}
-.dlg .cover{width:150px;height:225px;justify-self:center}
-@media(min-width:620px){.dlg .cover{width:200px;height:300px}}
-.dlg .cover .fb{padding-top:14%}
-.dlg h2{font-size:28px;line-height:1.1;padding-right:30px}
-.dlg .by{color:var(--muted);margin-top:6px}
-.dlg .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13.5px;color:var(--muted)}
-.dlg .meta b{color:var(--glow);font-weight:600}
-.dlg .sum{margin-top:16px;font-size:16px;line-height:1.6}
-.dlg h4{font:600 11px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--glow);margin:20px 0 8px}
-.dlg ul{margin:0;padding:0;list-style:none;color:var(--muted);font-size:14.5px;display:grid;gap:5px}
-.dlg li{display:flex;gap:10px}
-.dlg li .mk{color:var(--glow);width:14px;flex:none;text-align:center}
-.dlg li b{color:var(--ink);font-weight:600}
-.dlg .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
-.dlg .acts a{text-decoration:none}
-.x{position:absolute;right:14px;top:12px;border:0;background:none;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;padding:4px 8px}
-.x:hover{color:var(--ink)}
-
-details.all{margin-top:44px}
-details.all summary{font-size:15px}
-.shelf{margin-top:14px}
-.shelf td:nth-child(2){white-space:normal;text-align:left}
-.shelf td:nth-child(2) button{all:unset;cursor:pointer;font-weight:600}
-.shelf td:nth-child(2) button:hover{color:var(--glow)}
-.shelf td:nth-child(2) span{display:block;color:var(--muted);font-size:12.5px}
-.shelf tr.read td{opacity:.5}
-.shelf th:nth-child(2){text-align:left}
-</style>
+<link rel="stylesheet" href="/books/books.css">
 </head>
 <body data-accent="sage">
+<a class="skip" href="#results" data-t="skip">Skip to your books</a>
 <main>
   <div id="tc-top" data-nav></div>
   <script src="/assets/tc.js"></script>
 
   <header class="intro">
-    <span class="eyebrow">Reading · Tool</span>
-    <h1>What should you <em>read next?</em></h1>
-    <p>Move the sliders toward what you're in the mood for. Leave a slider in the middle if you don't mind either way. Shelf Compass picks five books from a shelf of <span id="count"></span> that investors and operators keep coming back to.</p>
+    <div class="intro-bar">
+      <span class="eyebrow" data-t="eyebrow">Reading · Tool</span>
+      <div class="top-right">
+        <a class="toplink" href="#about" data-t="howLink">How it works</a>
+        <div class="lang" id="lang" role="group" data-t-aria="langLabel" aria-label="Language">
+          <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="no" lang="nb" aria-pressed="false">Norsk</button>
+        </div>
+      </div>
+    </div>
+    <h1><span data-t="h1a">What should you</span> <em data-t="h1b">read next?</em></h1>
+    <p id="intro"></p>
   </header>
 
-  <div class="dials" id="dials"></div>
-  <div class="presets">
-    <span>Try</span>
-    <button class="chip" type="button" data-p="new">New to investing</button>
-    <button class="chip" type="button" data-p="quality">Quality compounders</button>
-    <button class="chip" type="button" data-p="mind">Mind and behaviour</button>
-    <button class="chip" type="button" data-p="build">Builders and operators</button>
-    <button class="chip" type="button" data-p="value">Value and special situations</button>
-    <button class="linkbtn" type="button" data-p="reset">Reset</button>
+  <div class="layout">
+    <button class="filters-btn" type="button" id="filtersBtn" aria-expanded="false" aria-controls="controls"><span data-t="filters">Refine the list</span><span class="n" id="filtersN"></span></button>
+    <form class="controls" id="controls" data-t-aria="controls" aria-label="What you're in the mood for" onsubmit="return false">
+      <fieldset class="group">
+        <legend><span data-t="roleTitle">I am</span> <span class="hint" data-t="roleHint">pick one, or none</span></legend>
+        <div class="chips" id="roles"></div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend data-t="kind">Kind of book</legend>
+        <div class="seg" id="kind" role="radiogroup" data-t-aria="kind" aria-label="Kind of book">
+          <button type="button" role="radio" data-kind="all" data-t="both">Both</button>
+          <button type="button" role="radio" data-kind="f" data-t="novels">Novels</button>
+          <button type="button" role="radio" data-kind="n" data-t="nonfiction">Nonfiction</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend><span data-t="topics">Topics</span> <span class="hint" data-t="pickAny">pick any, or none</span></legend>
+        <div class="chips" id="genres"></div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend><span data-t="recBy">Recommended by</span> <span class="hint" data-t="pickAny">pick any, or none</span></legend>
+        <div class="chips" id="curators"></div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend><span data-t="fine">Fine-tune</span> <span class="hint" data-t="fineHint">leave a slider in the middle if you don't mind</span></legend>
+        <div class="dials" id="dials"></div>
+      </fieldset>
+
+      <button class="textbtn" type="button" id="reset" data-t="reset">Start over</button>
+    </form>
+    <a class="jump" id="jump" href="#results" data-t="jump">See your books</a>
+
+    <section class="results" id="results" aria-labelledby="resTitle" tabindex="-1">
+      <div class="res-head">
+        <h2 id="resTitle">25 books to start with</h2>
+        <div class="res-acts">
+          <button class="btn" type="button" id="more">Show 25 more</button>
+          <button class="btn ghost" type="button" id="share" data-t="copy">Copy link</button>
+        </div>
+      </div>
+      <p class="res-note" id="resNote" aria-live="polite"></p>
+      <p class="tag-active" id="tagActive" hidden></p>
+      <ol class="picks" id="picks"></ol>
+      <h3 class="rest-title" id="restTitle" hidden></h3>
+      <ol class="grid" id="grid"></ol>
+      <p class="res-note" id="readNote" hidden></p>
+
+      <details class="all" id="all">
+        <summary id="allSum">Browse the whole shelf</summary>
+        <label class="find"><span data-t="find">Search by title or author</span><input type="search" id="find" autocomplete="off" spellcheck="false"></label>
+        <div class="scroll"><table class="shelf" id="shelf">
+          <thead><tr><th scope="col" data-t="thBook">Book</th><th scope="col" data-t="thTopic">Topic</th><th scope="col" class="num" data-t="thYear">Year</th><th scope="col" class="num" data-t="thPages">Pages</th><th scope="col" class="num" data-t="thMatch">Match</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
+    </section>
   </div>
 
-  <div class="res-head"><h2 id="resTitle">Your five</h2><p id="resNote"></p></div>
-  <div class="books" id="books" aria-live="polite"></div>
-  <p class="readnote" id="readnote" hidden></p>
-
-  <details class="all">
-    <summary id="allSum">See the whole shelf, ranked for you</summary>
-    <div class="scroll"><table class="shelf" id="shelf">
-      <thead><tr><th>#</th><th>Book</th><th>Year</th><th>Pages</th><th>Match</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-  </details>
+  <section class="about" id="about">
+    <h2 data-t="aboutTitle">How it works</h2>
+    <div class="about-cols">
+      <p data-t="about1"></p>
+      <p data-t="about2"></p>
+    </div>
+  </section>
 
   <footer>
-    <p>From <a href="https://torghattencapital.substack.com">Torghatten Capital</a>. Covers from Open Library and Google Books. Links go to Amazon and Goodreads searches; we don't earn anything from them.</p>
-    <p>Missing a book that belongs here? Reply to any Torghatten Capital email.</p>
+    <p><span data-t="footFrom">From</span> <a href="https://torghattencapital.substack.com">Torghatten Capital</a>. <span data-t="foot"></span></p>
+    <p data-t="foot2"></p>
   </footer>
 </main>
 
 <dialog id="dlg" aria-labelledby="dTitle">
-  <button class="x" type="button" id="dClose" aria-label="Close">×</button>
+  <button class="x" type="button" id="dClose" data-t-aria="close" aria-label="Close">×</button>
   <div class="dlg">
-    <div class="cover" id="dCover"></div>
-    <div>
+    <div class="cover big" id="dCover"></div>
+    <div class="dbody">
       <h2 id="dTitle"></h2>
       <p class="by" id="dBy"></p>
-      <div class="meta" id="dMeta"></div>
-      <p class="sum" id="dSum"></p>
-      <h4>Why it fits what you asked for</h4>
-      <ul id="dWhy"></ul>
+      <p class="meta" id="dMeta"></p>
+      <p class="hash-line" id="dTags"></p>
+      <p class="sum" id="dSum" lang="en"></p>
+      <div id="dRecWrap">
+        <h3 data-t="recBy">Recommended by</h3>
+        <ul class="recs" id="dRec"></ul>
+      </div>
+      <h3 data-t="fits">How it fits what you asked for</h3>
+      <ul class="why" id="dWhy"></ul>
       <div class="acts">
-        <a class="btn" id="dAmazon" target="_blank" rel="noopener">Find it on Amazon</a>
-        <a class="btn ghost" id="dGood" target="_blank" rel="noopener">Reviews on Goodreads</a>
-        <button class="linkbtn" type="button" id="dRead"></button>
+        <a class="btn" id="dGood" target="_blank" rel="noopener" data-t="good">Reviews on Goodreads</a>
+        <a class="btn ghost" id="dShop" target="_blank" rel="noopener" data-t="shop">Find it at ARK</a>
+        <a class="btn ghost" id="dAmz" target="_blank" rel="noopener" data-t="amz">Find it on Amazon</a>
+        <button class="textbtn" type="button" id="dRead"></button>
       </div>
     </div>
   </div>
 </dialog>
 
-<script src="/books/shelf.js"></script>
-<script id="model">
-// ---- Matching model (pure; tested in test/run.js) ----------------------------
-var AXES = [
-  { k: "L", name: "Experience", left: "New to investing", right: "Experienced", tagL: "Beginner-friendly", tagR: "For experienced investors" },
-  { k: "T", name: "Subject", left: "Investing and markets", right: "Business and management", tagL: "About investing", tagR: "About building and running businesses" },
-  { k: "F", name: "Form", left: "Stories", right: "Frameworks", tagL: "Told as a story", tagR: "A framework you can use" },
-  { k: "N", name: "Lens", left: "Numbers", right: "Psychology", tagL: "Numbers first", tagR: "About behaviour and judgment" },
-  { k: "V", name: "Investing style", left: "Quality and growth", right: "Value and contrarian", tagL: "Quality and growth", tagR: "Value and contrarian" },
-  { k: "P", name: "Takeaway", left: "Practical", right: "Philosophical", tagL: "Practical", tagR: "Big ideas" },
-  { k: "E", name: "Era", left: "Classics", right: "Recent", tagL: "A classic", tagR: "Recent" },
-  { k: "G", name: "Length", left: "Quick read", right: "Deep dive", tagL: "A quick read", tagR: "A deep dive" },
-];
-function interp(x, pts) {
-  if (x <= pts[0][0]) return pts[0][1];
-  for (var i = 1; i < pts.length; i++) if (x <= pts[i][0]) return pts[i - 1][1] + ((x - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])) * (pts[i][1] - pts[i - 1][1]);
-  return pts[pts.length - 1][1];
-}
-function era(y) { return interp(y, [[1920, 0], [1970, 20], [1995, 45], [2010, 70], [2020, 90], [2024, 100]]); }
-function len(pg) { return interp(pg, [[140, 0], [200, 15], [300, 40], [450, 70], [600, 90], [900, 100]]); }
-function pos(b, k) { return k === "E" ? era(b.y) : k === "G" ? len(b.pg) : b[k]; }
-// How much a slider matters: nothing within 6 points of the middle, fully at either end.
-function weight(v) { return Math.max(0, Math.abs(v - 50) - 6) / 44; }
-// prefs: { L: 0..100, ... }. Returns { fit: 0..1 or null with no preferences, parts }.
-function match(b, prefs) {
-  var sw = 0, sd = 0, parts = [];
-  AXES.forEach(function (ax) {
-    var v = prefs[ax.k] == null ? 50 : prefs[ax.k], w = weight(v);
-    if (!w) return;
-    var p = pos(b, ax.k), d = p == null ? 0.5 : Math.abs(v - p) / 100;
-    sw += w; sd += w * d;
-    parts.push({ k: ax.k, w: w, d: d, p: p, v: v });
-  });
-  return { fit: sw ? 1 - sd / sw : null, parts: parts };
-}
-function authorKey(b) { return String(b.a).replace(/\(.*?\)/g, "").split(/,| and /)[0].trim().toLowerCase(); }
-// Ranked shelf: fit plus a small nudge for essential books. With no preferences, the essentials lead.
-function rank(shelf, prefs) {
-  return shelf.map(function (b) {
-    var m = match(b, prefs), fit = m.fit == null ? 0.5 : m.fit;
-    return { b: b, fit: m.fit, parts: m.parts, score: fit + 0.025 * (b.r || 1) };
-  }).sort(function (x, y) { return y.score - x.score || x.b.t.localeCompare(y.b.t); });
-}
-// Top n, skipping books already read and allowing one book per author.
-function pick(shelf, prefs, read, n) {
-  var out = [], seen = {}, skip = {};
-  (read || []).forEach(function (t) { skip[t] = 1; });
-  var all = rank(shelf, prefs);
-  for (var i = 0; i < all.length && out.length < n; i++) {
-    var r = all[i], key = authorKey(r.b);
-    if (skip[r.b.t] || seen[key]) continue;
-    seen[key] = 1; out.push(r);
-  }
-  return out;
-}
-// Up to two reasons, from the sliders that matter most and that the book sits on the same side of.
-function reasons(r) {
-  return r.parts.filter(function (p) { return p.p != null && Math.abs(p.p - 50) >= 12 && (p.p - 50) * (p.v - 50) > 0 && p.d < 0.35; })
-    .sort(function (a, b) { return b.w * (1 - b.d) - a.w * (1 - a.d); })
-    .slice(0, 2)
-    .map(function (p) { var ax = AXES.filter(function (a) { return a.k === p.k; })[0]; return p.v < 50 ? ax.tagL : ax.tagR; });
-}
-if (typeof module !== "undefined") module.exports = { AXES: AXES, era: era, len: len, weight: weight, match: match, rank: rank, pick: pick, reasons: reasons, authorKey: authorKey };
-</script>
-
-<script>
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const KEY = "tc-shelf-v1";
-let P = {}, READ = [];
-try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) { P = s.prefs || {}; READ = s.read || []; } } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ prefs: P, read: READ })); } catch (e) {} };
-$("count").textContent = SHELF.length;
-
-// ---- sliders ----------------------------------------------------------------------
-$("dials").innerHTML = AXES.map((ax) => `
-  <div class="dial">
-    <div class="top"><label for="s${ax.k}"><b>${ax.name}</b></label><output id="o${ax.k}" for="s${ax.k}"></output></div>
-    <input id="s${ax.k}" type="range" min="0" max="100" step="1" value="${P[ax.k] ?? 50}" aria-describedby="e${ax.k}">
-    <div class="ends" id="e${ax.k}"><span>${ax.left}</span><span>${ax.right}</span></div>
-  </div>`).join("");
-function state(ax, v) {
-  const w = weight(v);
-  if (!w) return ["No preference", false];
-  const side = v < 50 ? ax.left : ax.right;
-  return [(w > 0.6 ? "" : "Leaning ") + (w > 0.6 ? side : side.toLowerCase()), true];
-}
-function labels() {
-  AXES.forEach((ax) => {
-    const v = P[ax.k] ?? 50, [t, on] = state(ax, v), o = $("o" + ax.k);
-    o.textContent = t; o.classList.toggle("on", on);
-  });
-}
-let rt;
-AXES.forEach((ax) => ($("s" + ax.k).oninput = (e) => {
-  P[ax.k] = +e.target.value; labels(); save();
-  clearTimeout(rt); rt = setTimeout(render, 120);
-}));
-const PRESETS = {
-  new: { L: 8, F: 45, P: 30, G: 15 },
-  quality: { L: 62, T: 30, V: 5, F: 72 },
-  mind: { N: 95, P: 80 },
-  build: { T: 95, F: 35 },
-  value: { L: 72, V: 95, F: 80 },
-  reset: {},
-};
-document.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => {
-  P = { ...PRESETS[b.dataset.p] };
-  AXES.forEach((ax) => ($("s" + ax.k).value = P[ax.k] ?? 50));
-  labels(); save(); render();
-}));
-
-// ---- covers ---------------------------------------------------------------------------
-function hue(t) { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 175 + (h % 60); }
-function surname(a) { const f = String(a).replace(/\(.*?\)/g, "").split(/,| and /)[0].trim().split(/\s+/); return f[f.length - 1]; }
-function coverHtml(b) {
-  const src = "/api/search?cover=1&t=" + encodeURIComponent(b.t) + "&a=" + encodeURIComponent(b.a);
-  return `<span class="fb" style="--h:${hue(b.t)}"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></span>` +
-    `<img src="${src}" alt="Cover of ${esc(b.t)}" loading="lazy" decoding="async" onload="if(this.naturalWidth>40)this.classList.add('ok')" onerror="this.remove()">`;
-}
-const amazon = (b) => "https://www.amazon.com/s?k=" + encodeURIComponent(b.t + " " + surname(b.a)) + "&i=stripbooks";
-const goodreads = (b) => "https://www.goodreads.com/search?q=" + encodeURIComponent(b.t + " " + surname(b.a));
-const matchPct = (r) => r.fit == null ? null : Math.min(99, Math.round(r.fit * 100));
-
-// ---- results -------------------------------------------------------------------------------
-let CUR = [];
-function render() {
-  const any = AXES.some((ax) => weight(P[ax.k] ?? 50) > 0);
-  // The essentials nudge decides which five make it; within the five, show the best match first.
-  CUR = pick(SHELF, P, READ, 5);
-  if (any) CUR.sort((x, y) => y.fit - x.fit);
-  $("resTitle").textContent = any ? "Your five" : "Five to start with";
-  $("resNote").textContent = any ? "Select a book to see what it's about." : "Move a slider to make it yours. Until then, five essentials.";
-  $("books").innerHTML = CUR.map((r, i) => {
-    const b = r.b, m = matchPct(r), why = reasons(r);
-    return `<article class="book">
-      <button class="open" type="button" data-i="${i}" aria-label="${esc(b.t)} by ${esc(b.a)}. More about this book">
-        <span class="cover">${coverHtml(b)}${m != null ? `<span class="m">${m}% match</span>` : ""}</span>
-        <h3>${esc(b.t)}</h3>
-        <span class="by">${esc(b.a)} · ${b.y}</span>
-      </button>
-      ${why.length ? `<div class="tags">${why.map((w) => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
-      <button class="linkbtn readit" type="button" data-read="${i}">Read it? Show another</button>
-    </article>`;
-  }).join("");
-  $("readnote").hidden = !READ.length;
-  $("readnote").innerHTML = READ.length ? `You've marked ${READ.length} ${READ.length === 1 ? "book" : "books"} as read, so ${READ.length === 1 ? "it's" : "they're"} left out. <button class="linkbtn" type="button" id="clearRead">Show them again</button>` : "";
-  if (READ.length) $("clearRead").onclick = () => { READ = []; save(); render(); };
-  drawShelf();
-}
-$("books").addEventListener("click", (e) => {
-  const o = e.target.closest("[data-i]"); if (o) return openBook(CUR[+o.dataset.i]);
-  const rd = e.target.closest("[data-read]");
-  if (rd) { const t = CUR[+rd.dataset.read].b.t; if (!READ.includes(t)) READ.push(t); save(); render(); }
-});
-
-function drawShelf() {
-  const all = rank(SHELF, P);
-  $("allSum").textContent = "See all " + SHELF.length + " books, ranked for you";
-  $("shelf").tBodies[0].innerHTML = all.map((r, i) => {
-    const m = matchPct(r), read = READ.includes(r.b.t);
-    return `<tr class="${read ? "read" : ""}"><td>${i + 1}</td><td><button type="button" data-t="${esc(r.b.t)}">${esc(r.b.t)}</button><span>${esc(r.b.a)}${read ? " · read" : ""}</span></td><td>${r.b.y}</td><td>${r.b.pg}</td><td>${m == null ? "–" : m + "%"}</td></tr>`;
-  }).join("");
-}
-$("shelf").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-t]"); if (!b) return;
-  const r = rank(SHELF, P).find((x) => x.b.t === b.dataset.t);
-  if (r) openBook(r);
-});
-
-// ---- details dialog ----------------------------------------------------------------------------
-let OPEN = null;
-function openBook(r) {
-  OPEN = r;
-  const b = r.b, m = matchPct(r);
-  $("dCover").innerHTML = coverHtml(b);
-  $("dTitle").textContent = b.t;
-  $("dBy").textContent = b.a;
-  $("dMeta").innerHTML = [m != null ? `<b>${m}% match</b>` : "", "First published " + b.y, "About " + b.pg + " pages", ["", "Good read", "Strong pick", "Essential"][b.r || 1]].filter(Boolean).map((x) => `<span>${x}</span>`).join("");
-  $("dSum").textContent = b.s;
-  const why = r.parts.length ? r.parts.slice().sort((a, c) => c.w - a.w).map((p) => {
-    const ax = AXES.find((a) => a.k === p.k), want = p.v < 50 ? ax.left : ax.right;
-    if (p.p == null) return ["≈", ax.name, "doesn't really apply to this book."];
-    const where = Math.abs(p.p - 50) < 12 ? "in between" : (p.p < 50 ? ax.left : ax.right).toLowerCase();
-    return p.d < 0.2 ? ["✓", ax.name, where === "in between" ? "in between, close to what you asked." : where + ", as you asked."] : [p.d < 0.4 ? "≈" : "✗", ax.name, where + ". You leaned toward " + want.toLowerCase() + "."];
-  }) : [["★", "No preferences yet", "this is one of the essentials."]];
-  $("dWhy").innerHTML = why.map(([m, k, t]) => `<li><span class="mk">${m}</span><span><b>${esc(k)}:</b> ${esc(t)}</span></li>`).join("");
-  $("dAmazon").href = amazon(b); $("dGood").href = goodreads(b);
-  $("dRead").textContent = READ.includes(b.t) ? "Mark as not read" : "I've read it";
-  $("dlg").showModal();
-}
-$("dClose").onclick = () => $("dlg").close();
-$("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
-$("dRead").onclick = () => {
-  const t = OPEN.b.t;
-  READ = READ.includes(t) ? READ.filter((x) => x !== t) : READ.concat(t);
-  save(); $("dlg").close(); render();
-};
-
-labels(); render();
-</script>
+<!-- books.js, covers.js, i18n.js, model.js and app.js are copies of the same files in arneulland/next-read.
+     Don't edit them here; copy them over again instead. What differs on this site lives in tc-text.js and books.css. -->
+<script src="/books/books.js"></script>
+<script src="/books/covers.js"></script>
+<script src="/books/i18n.js"></script>
+<script src="/books/tc-text.js"></script>
+<script src="/books/model.js"></script>
+<script src="/books/app.js"></script>
 </body>
 </html>

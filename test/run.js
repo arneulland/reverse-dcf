@@ -474,92 +474,63 @@ console.log("Payout checks passed.");
   console.log("Kelly checks passed. Lifco example", (lifco.final * 100).toFixed(1) + "%, Hims & Hers example", (hims.final * 100).toFixed(1) + "%.");
 }
 
-// --- Shelf Compass -------------------------------------------------------------------
+// --- Shelf Compass (the Next Read app, copied from arneulland/next-read) ----------------
 {
   const read = (f) => readFileSync(new URL("../public/books/" + f, import.meta.url), "utf8");
-  const ctx = { module: { exports: {} }, Math };
-  vm.runInNewContext(read("shelf.js"), ctx);
-  const { SHELF } = ctx.module.exports;
-  const mb = { exports: {} };
-  vm.runInNewContext(read("index.html").match(/<script id="model">([\s\S]*?)<\/script>/)[1], { module: mb, Math });
-  const { match, pick, rank, reasons, weight, era, len, authorKey } = mb.exports;
-  assert.ok(SHELF.length >= 60, "a real shelf: " + SHELF.length);
-  const titles = new Set();
-  for (const b of SHELF) {
-    assert.ok(b.t && b.a && b.s && b.s.length > 60, "complete: " + b.t);
-    assert.ok(!titles.has(b.t), "no duplicates: " + b.t); titles.add(b.t);
-    assert.ok(b.y >= 1900 && b.y <= 2026 && b.pg >= 100 && b.pg <= 1000 && [1, 2, 3].includes(b.r), "year, pages, rating: " + b.t);
-    for (const k of ["L", "T", "F", "N", "P"]) assert.ok(b[k] >= 0 && b[k] <= 100, k + " in range: " + b.t);
-    assert.ok(b.V === null || (b.V >= 0 && b.V <= 100), "V in range or null: " + b.t);
+  const ctx = { module: { exports: {} }, Math, Object, String, Number, Array, JSON };
+  const load = (f) => { const m = { exports: {} }; vm.runInNewContext(read(f), { ...ctx, module: m }); return m.exports; };
+  const { GENRES, CURATORS, TAGS, BOOKS } = load("books.js");
+  const M = load("model.js");
+  // tc-text.js adds to TEXT from i18n.js, so run them in one context
+  const tctx = { module: { exports: {} }, Object };
+  vm.runInNewContext(read("i18n.js") + "\n" + read("tc-text.js"), tctx);
+  const { TEXT } = tctx.module.exports;
+  assert.ok(BOOKS.length >= 400, "a real shelf: " + BOOKS.length);
+  const ids = new Set();
+  for (const b of BOOKS) {
+    assert.ok(b.id && !ids.has(b.id), "unique id: " + b.id); ids.add(b.id);
+    assert.ok(b.t && b.a && b.s && b.y && b.pg > 50, "complete: " + b.t);
+    assert.ok(b.g.every((g) => GENRES[g] && GENRES[g].k === b.k), "genres: " + b.t);
+    assert.ok((b.tg || []).every((k) => TAGS[k]), "hashtags: " + b.t);
+    for (const [cid, src] of b.by || []) assert.ok(CURATORS.some((c) => c.id === cid && c.src[src]), "curator: " + b.t);
   }
-  assert.equal(weight(50), 0); assert.equal(weight(54), 0, "small nudges don't count"); assert.equal(weight(0), 1); assert.equal(weight(100), 1);
-  assert.ok(era(1934) < 15 && era(2023) > 95 && len(140) === 0 && len(960) === 100);
-  // no preferences: the essentials lead
-  const none = pick(SHELF, {}, [], 5);
-  assert.equal(none.length, 5); assert.ok(none.every((r) => r.b.r === 3 && r.fit === null));
-  // beginners get short, friendly books
-  const beg = pick(SHELF, { L: 0, G: 0 }, [], 5);
-  assert.ok(beg.every((r) => r.b.L <= 30 && r.b.pg <= 320), "beginner picks: " + beg.map((r) => r.b.t));
-  // quality investors don't get deep value
-  const q = pick(SHELF, { V: 0, L: 70 }, [], 5);
-  assert.ok(q.every((r) => r.b.V !== null && r.b.V <= 40), "quality picks: " + q.map((r) => r.b.t));
-  assert.ok(reasons(q[0]).includes("Quality and growth"), "reason names the slider");
-  // psychology fans get psychology
-  assert.ok(pick(SHELF, { N: 100 }, [], 5).every((r) => r.b.N >= 80));
-  // one book per author, and books already read are skipped
-  const mind = pick(SHELF, { N: 90, P: 90 }, [], 8);
-  assert.equal(new Set(mind.map((r) => authorKey(r.b))).size, mind.length, "one per author");
-  const skipFirst = pick(SHELF, { N: 90, P: 90 }, [mind[0].b.t], 5);
-  assert.ok(!skipFirst.some((r) => r.b.t === mind[0].b.t), "read book is left out");
-  // a book that sits exactly on the sliders matches perfectly
-  const b0 = SHELF[0];
-  near(match(b0, { L: b0.L, T: b0.T, F: b0.F, N: b0.N, V: b0.V, P: b0.P }).fit, 1, 1e-12, "perfect fit");
-  assert.equal(rank(SHELF, {}).length, SHELF.length);
-  console.log("Shelf Compass checks passed:", SHELF.length, "books.");
+  // every text has both languages, including the Torghatten ones
+  for (const k of Object.keys(TEXT.en)) assert.ok(k in TEXT.no, "Norwegian text for " + k);
+  for (const k of ["docTitle", "eyebrow", "h1a", "h1b", "footFrom", "foot", "foot2"]) assert.ok(TEXT.en[k] && TEXT.no[k], "Torghatten text " + k);
+  assert.ok(/Torghatten/.test(TEXT.en.docTitle) && !/Next Read/.test(TEXT.en.foot + TEXT.no.foot), "Torghatten names in the title and footer");
+  // the page has every element app.js looks for
+  const html = read("index.html"), app = read("app.js");
+  for (const [, id] of app.matchAll(/\$\("(\w+)"\)/g)) assert.ok(html.includes('id="' + id + '"') || app.includes('id="' + id + '"'), "index.html has #" + id);
+  for (const [, k] of html.matchAll(/data-t(?:-aria)?="(\w+)"/g)) assert.ok(k in TEXT.en, "text for data-t " + k);
+  for (const f of ["books.js", "covers.js", "i18n.js", "tc-text.js", "model.js", "app.js", "books.css"]) assert.ok(html.includes("/books/" + f), "index.html loads " + f);
+  // model: the blank slate mixes, sliders matter, a consultant gets improvement books
+  assert.equal(M.weight(50), 0); assert.equal(M.weight(100), 1);
+  const blank = M.pick(M.rank(BOOKS, {}, "2026-12-11"), { n: 25, spread: true, mixKinds: true });
+  assert.equal(blank.length, 25); assert.equal(new Set(blank.map((r) => M.authorKey(r.b))).size, 25, "one book per author");
+  const nf = M.filter(BOOKS, { kind: "n" });
+  const consult = M.pick(M.rank(nf, {}, "x", "consult"), { n: 25, spread: true });
+  assert.ok(consult.filter((r) => r.b.g.some((g) => ["consult", "improve", "change"].includes(g))).length >= 10, "consultant picks: " + consult.map((r) => r.b.t));
+  const lean = M.pick(M.rank(M.filter(BOOKS, { genres: ["improve"] }), {}, "x", "consult"), { n: 25 });
+  assert.ok(lean.some((r) => r.b.id === "the-toyota-way"), "The Toyota Way is among the improvement books");
+  const light = M.pick(M.rank(M.filter(BOOKS, { kind: "f" }), { W: 0, D: 0 }, "x"), { n: 5, spread: true });
+  assert.ok(light.every((r) => r.b.k === "f" && r.b.W <= 40 && r.b.D <= 35), "light, easy novels");
+  const first = M.pick(M.rank(BOOKS, { U: 100 }, "x"), { n: 5 });
+  assert.ok(!M.pick(M.rank(BOOKS, { U: 100 }, "x"), { n: 5, read: [first[0].b.id] }).some((r) => r.b.id === first[0].b.id), "read books are left out");
+  assert.equal(M.filter(BOOKS, { cur: ["buffett"] }).length, CURATORS.find((c) => c.id === "buffett").n);
+  console.log("Shelf Compass checks passed:", BOOKS.length, "books.");
 }
 
-// --- book covers ---------------------------------------------------------------------
+// --- access ---------------------------------------------------------------------------
 {
-  const C = await import("../lib/covers.js");
-  assert.equal(C.norm("The Outsiders: Eight Unconventional CEOs"), "outsiders");
-  assert.equal(C.norm("Thinking, Fast and Slow"), "thinking fast and slow");
-  assert.equal(C.norm("The great crash, 1929"), "great crash 1929");
-  assert.equal(C.surname("Warren Buffett, edited by Lawrence Cunningham"), "Buffett");
-  assert.equal(C.surname("Adam Smith (George Goodman)"), "Smith");
-  assert.equal(C.surname("Fred Schwed Jr."), "Schwed");
-  const docs = [
-    { title: "The Outsiders", author_name: ["S. E. Hinton"], cover_i: 1, edition_count: 300 },
-    { title: "Summary of The Outsiders", author_name: ["Someone"], cover_i: 2, edition_count: 3 },
-    { title: "The Outsiders", author_name: ["William N. Thorndike"], cover_i: 3, edition_count: 9 },
-    { title: "The Outsiders", author_name: ["William Thorndike"], cover_i: 4, edition_count: 12 },
-  ];
-  assert.equal(C.pickOpenLibrary(docs, "The Outsiders", "William Thorndike"), "https://covers.openlibrary.org/b/id/4-L.jpg", "right author, most editions");
-  assert.equal(C.pickOpenLibrary([{ title: "7 Powers: The Foundations of Business Strategy", author_name: ["Hamilton Helmer"], cover_i: 7 }], "7 Powers", "Hamilton Helmer"), "https://covers.openlibrary.org/b/id/7-L.jpg", "subtitle in the title");
-  assert.equal(C.pickOpenLibrary([{ title: "Valuation", author_name: ["Tim Koller"] }], "Valuation", "Tim Koller"), null, "no cover id");
-  assert.equal(C.pickGoogle([{ volumeInfo: { title: "Shoe Dog", imageLinks: { thumbnail: "http://books.google.com/x?id=1&edge=curl" } } }], "Shoe Dog"), "https://books.google.com/x?id=1");
-  // the endpoint redirects, falls back to Google, and says so when nothing is found
-  const realFetch = globalThis.fetch;
-  const call = async (q) => { const out = { h: {} }; const res = { setHeader(k, v) { out.h[k] = v; }, status(c) { out.code = c; return res; }, json(b) { out.body = b; } }; const { default: h } = await import("../api/search.js"); await h({ query: { cover: "1", ...q } }, res); return out; };
-  globalThis.fetch = async (u) => String(u).includes("openlibrary") ? new Response(JSON.stringify({ docs: [{ title: "Shoe Dog", author_name: ["Phil Knight"], cover_i: 42 }] })) : new Response("{}", { status: 500 });
-  let r = await call({ t: "Shoe Dog", a: "Phil Knight" });
-  assert.equal(r.code, 302); assert.equal(r.h.Location, "https://covers.openlibrary.org/b/id/42-L.jpg");
-  globalThis.fetch = async (u) => String(u).includes("openlibrary") ? new Response("down", { status: 503 }) : new Response(JSON.stringify({ items: [{ volumeInfo: { title: "Shoe Dog", imageLinks: { thumbnail: "http://g/x" } } }] }));
-  r = await call({ t: "Shoe Dog", a: "Phil Knight" });
-  assert.equal(r.code, 302); assert.equal(r.h.Location, "https://g/x", "Google fallback");
-  globalThis.fetch = async () => new Response(JSON.stringify({ docs: [], items: [] }));
-  r = await call({ t: "Nothing", a: "Nobody" });
-  assert.equal(r.code, 404);
-  assert.equal((await call({})).code, 400);
-  globalThis.fetch = realFetch;
   // the new pages are members only
   const { gate, makeSession } = await import("../lib/access.js");
   const env = { ACCESS_SECRET: "s" }, req = (p, s) => new Request("https://x.test" + p, { headers: s ? { cookie: "tc_member=" + s.value } : {} });
   const member = await makeSession("s", { kind: "member", email: "m@example.com", exp: Date.now() + 864e5 });
-  for (const p of ["/kelly", "/books", "/books/shelf.js"]) assert.equal((await gate(req(p), env)).status, 302, p + " needs a member");
-  assert.equal((await gate(req("/api/search?cover=1&t=x"), env)).status, 401);
-  for (const p of ["/kelly", "/books", "/api/search?cover=1"]) assert.equal(await gate(req(p, member), env), null, p + " open to members");
+  for (const p of ["/kelly", "/books", "/books/books.js", "/books/app.js"]) assert.equal((await gate(req(p), env)).status, 302, p + " needs a member");
+  assert.equal((await gate(req("/api/search?q=x"), env)).status, 401);
+  for (const p of ["/kelly", "/books", "/books/books.js", "/api/search?q=x"]) assert.equal(await gate(req(p, member), env), null, p + " open to members");
   const mw = readFileSync(new URL("../middleware.js", import.meta.url), "utf8");
   for (const p of ['"/kelly"', '"/books/:path*"']) assert.ok(mw.includes(p), "middleware matches " + p);
   assert.ok(readdirSync(new URL("../api/", import.meta.url)).length <= 11, "11 functions at most, so middleware still fits the Hobby plan's 12");
-  console.log("Cover and access checks passed.");
+  console.log("Access checks passed.");
 }
