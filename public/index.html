@@ -247,13 +247,15 @@ const mx = (v) => (v == null || !isFinite(v) ? "n/a" : (v < 20 ? v.toFixed(1) : 
 function money(v, cur) {
   try { return new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: v >= 1000 ? 0 : 2 }).format(v); } catch (e) { return v.toFixed(2) + " " + cur; }
 }
-const MEAS = { fcf: "free cash flow", fcfa2s: "FCFA2S" };
+const MEAS = { fcf: "free cash flow", fcfa2s: "FCFA2S", eps: "earnings" };
+// The verdict: if the company keeps the slower of its 10-year and 5-year pace, what do you earn?
 const VERDICT = {
-  less: "The price asks for less growth than the company has delivered. If the past repeats, you beat a 9% return.",
-  same: "The price asks for about the growth the company has delivered. If the past repeats, you earn about 9%.",
-  more: "The price asks for more growth than the company has delivered. The future has to beat the past.",
-  none: "There isn\u2019t enough history to compare with.",
+  less: (x) => "If it keeps growing at its past pace, you earn about " + x + " a year from today\u2019s price, more than a 9% requirement. Not overpaying if the past repeats.",
+  same: (x) => "If it keeps growing at its past pace, you earn about " + x + " a year from today\u2019s price, close to a 9% requirement. About fair if the past repeats.",
+  more: (x) => "If it keeps growing at its past pace, you earn about " + x + " a year from today\u2019s price, less than a 9% requirement. You\u2019re paying for growth it hasn\u2019t shown yet.",
+  none: () => "There isn\u2019t enough history to compare with.",
 };
+const BASE_NOTE = { low: "The latest year looks unusually low, so the price may assume less than it seems. Check the starting number.", high: "The latest year looks unusually high, as at a cyclical peak. Check the starting number." };
 const BADGE = { less: "Asks less than it has delivered", same: "In line with history", more: "Asks more than it has delivered", none: "Not enough history" };
 
 // ---- state ------------------------------------------------------------------------
@@ -273,7 +275,7 @@ async function load(sym) {
   return { data, snap };
 }
 function remember(snap) {
-  cache[snap.symbol] = { name: snap.name, currency: snap.currency, price: snap.price, mult: snap.mult, priced: snap.priced, hist: snap.hist, verdict: snap.verdict, basis: snap.basis, at: Date.now() };
+  cache[snap.symbol] = { name: snap.name, currency: snap.currency, price: snap.price, mult: snap.mult, priced: snap.priced, hist: snap.hist, ret: snap.ret, verdict: snap.verdict, basis: snap.basis, at: Date.now() };
   store.set("tc-watch-cache", cache);
 }
 
@@ -300,16 +302,18 @@ function drawSnap(s, data) {
   const btn = el("button", { class: "btn ghost", type: "button", id: "addWatch", onclick: () => toggleWatch(s.symbol) }, added ? "On your watchlist \u2713" : "+ Add to watchlist");
   const sub = [s.symbol, data.exchange, s.currency].filter(Boolean).join(", ");
   box.append(el("div", { class: "snaphead" }, el("div", null, el("h3", null, s.name), el("div", { class: "sub" }, sub)), btn));
-  const years = s.hist ? s.hist.from + " to " + s.hist.to : "";
+  const pace = s.hist ? s.hist.pace : null;
+  const paceSub = !s.hist ? "not enough history" : s.hist.recent && s.hist.paceIs === "recent" ? "a year, last five years to " + s.hist.to : "a year, trend " + s.hist.from + " to " + s.hist.to;
   box.append(el("div", { class: "stats" },
     el("div", { class: "stat" }, el("span", { class: "k" }, "You pay"), el("b", null, mx(s.mult)), el("small", null, MEAS[s.basis] + ", a " + pct(s.yield) + " yield")),
-    el("div", { class: "stat" }, el("span", { class: "k" }, "Price assumes"), el("b", { class: "glow" }, pct(s.priced)), el("small", null, "growth a year for 10 years")),
-    el("div", { class: "stat" }, el("span", { class: "k" }, "It has delivered"), el("b", null, s.hist ? pct(s.hist.cagr) : "n/a"), el("small", null, s.hist ? "a year, " + years : "not enough history")),
+    el("div", { class: "stat" }, el("span", { class: "k" }, "Price assumes"), el("b", { class: "glow" }, pct(s.priced)), el("small", null, "growth a year for 10 years, then slowing")),
+    el("div", { class: "stat" }, el("span", { class: "k" }, "It has delivered"), el("b", null, pace != null ? pct(pace) : "n/a"), el("small", null, paceSub)),
   ));
-  box.append(el("p", { class: "verdict" }, VERDICT[s.verdict]));
+  box.append(el("p", { class: "verdict" }, VERDICT[s.verdict](pct(s.ret))));
   const chips = el("div", { class: "chips" });
   if (s.basis === "fcfa2s") chips.append(el("span", { class: "pill ok" }, el("i"), "Serial acquirer: measured on cash flow to shareholders"));
   else if (s.serial) chips.append(el("span", { class: "pill warn" }, el("i"), "Serial acquirer: free cash flow overstates what owners can take out"));
+  if (s.base) chips.append(el("span", { class: "pill warn" }, el("i"), BASE_NOTE[s.base]));
   if (s.check) chips.append(el("span", { class: "pill " + (s.check === "ok" ? "ok" : s.check === "warn" ? "warn" : "") }, el("i"), s.check === "ok" ? "Cross-checked with a second source" : s.check === "warn" ? "Sources disagree. Check before relying" : "One data source (Yahoo)"));
   if (chips.children.length) box.append(chips);
   const q = "?t=" + encodeURIComponent(s.symbol);
@@ -381,7 +385,7 @@ function drawWatch() {
       el("div", { class: "nm" }, el("b", null, c ? c.name : sym), el("span", null, sym)),
       el("div", { class: "mu" }, c ? mx(c.mult) : "\u2026", el("small", null, c ? "you pay" : "loading")),
       el("div", { class: "vd" },
-        c ? el("span", { class: "num" }, pct(c.priced) + " assumed \u00b7 " + (c.hist ? pct(c.hist.cagr) : "n/a") + " delivered") : "",
+        c ? el("span", { class: "num" }, pct(c.priced) + " assumed \u00b7 " + (c.hist ? pct(c.hist.pace != null ? c.hist.pace : c.hist.cagr) : "n/a") + " delivered") : "",
         c ? el("span", { class: "badge " + c.verdict }, el("i"), BADGE[c.verdict]) : ""),
       el("button", { class: "rm", type: "button", "aria-label": "Remove " + sym, title: "Remove", onclick: (ev) => { ev.stopPropagation(); toggleWatch(sym); } }, "\u00d7"),
     );
