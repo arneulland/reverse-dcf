@@ -87,6 +87,10 @@ export function mockFetch(url) {
   }
   if (u.includes("apewisdom.io")) return json({ pages: 1, results: [{ ticker: "MSFT", mentions: "240", mentions_24h_ago: "160", rank: 8 }, { ticker: "NVDA", mentions: "1900", mentions_24h_ago: "2100", rank: 1 }] });
   if (u.includes("api.stocktwits.com")) return u.includes("MSFT") ? json({ symbol: { symbol: "MSFT", watchlist_count: 520000 } }) : json({}, 403);
+  if (u.includes("stooq.com/q/l/")) {
+    const q = decodeURIComponent((u.match(/[?&]s=([^&]+)/) || [])[1] || "");
+    return q === "splt.us" ? Promise.resolve(new Response("Symbol,Date,Close\nSPLT.US,2026-11-12,121.5\n")) : Promise.resolve(new Response("Symbol,Date,Close\n" + q.toUpperCase() + ",N/D,N/D\n"));
+  }
   if (u.includes("company_tickers.json")) return json(routes["company_tickers.json"]);
   let m = u.match(/companyconcept\/CIK\d+\/us-gaap\/(\w+)\.json/);
   if (m) return edgar[m[1]] ? json(edgar[m[1]]) : json({}, 404);

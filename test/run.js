@@ -42,7 +42,9 @@ async function company(symbol, withEdgar) {
   const [c, fund, edgarRows] = await Promise.all([chart(symbol), fundamentals(symbol), withEdgar ? history(symbol) : []]);
   const fin = fund.annualFreeCashFlow.at(-1).currency;
   const fxChart = fin !== c.meta.currency ? await chart(`${fin}${c.meta.currency}=X`) : null;
-  return buildCompany({ symbol, chart: c, fund, edgarRows, fxChart });
+  const { lastClose } = await import("../lib/stooq.js");
+  const stooq = await lastClose(symbol, c.meta.currency);
+  return buildCompany({ symbol, chart: c, fund, edgarRows, fxChart, stooq });
 }
 const csu = await company("CSU.TO", false);
 assert.equal(csu.currency, "CAD"); assert.equal(csu.finCurrency, "USD");
@@ -564,4 +566,35 @@ console.log("Payout checks passed.");
   const sp2 = await company("SPLT", false);
   assert.equal(sp2.serial, false); assert.equal(sp2.fcfa2s, null);
   console.log("Serial acquirer checks passed.");
+}
+
+// --- second-source checks ---------------------------------------------------
+{
+  const { crossCheck } = await import("../lib/verify.js");
+  const { stooqSymbol, parseQuote } = await import("../lib/stooq.js");
+  assert.equal(stooqSymbol("MSFT", "USD"), "msft.us");
+  assert.equal(stooqSymbol("BRK-B", "USD"), "brk-b.us");
+  assert.equal(stooqSymbol("SAP.DE", "EUR"), "sap.de");
+  assert.equal(stooqSymbol("CSU.TO", "CAD"), null, "Toronto isn't covered by Stooq");
+  assert.equal(stooqSymbol("KOG.OL", "NOK"), null);
+  assert.deepEqual(parseQuote("Symbol,Date,Close\nMSFT.US,2026-12-11,412.5\n"), { date: "2026-12-11", close: 412.5 });
+  assert.equal(parseQuote("Symbol,Date,Close\nXX.US,N/D,N/D\n"), null);
+
+  const good = crossCheck({ price: 100, stooq: { date: "2026-12-11", close: 100.8 }, overlap: [{ date: "2025-12-31", yahoo: 4.4e9, edgar: 4.35e9 }], internal: [{ date: "2025-12-31", reported: 4.4e9, derived: 4.4e9 }] });
+  assert.equal(good.status, "ok"); assert.deepEqual(good.sources, ["Stooq", "SEC EDGAR"]);
+  const badPrice = crossCheck({ price: 100, stooq: { date: "2026-12-11", close: 90 } });
+  assert.equal(badPrice.status, "warn", "an 11% price gap is flagged");
+  const badFcf = crossCheck({ price: 100, overlap: [{ date: "2024-12-31", yahoo: 3.9e9, edgar: 3.0e9 }] });
+  assert.equal(badFcf.status, "warn", "a 30% cash flow gap is flagged");
+  assert.equal(badFcf.items[0].year, 2024);
+  const alone = crossCheck({ price: 100, internal: [{ date: "2025-12-31", reported: 1e9, derived: 1.001e9 }] });
+  assert.equal(alone.status, "single", "internal consistency alone doesn't count as a second source");
+  assert.equal(crossCheck({ price: 100, internal: [{ date: "2025-12-31", reported: 1e9, derived: 1.3e9 }] }).status, "warn", "broken Yahoo fields are flagged");
+
+  const csu3 = await company("CSU.TO", false);
+  assert.equal(csu3.check.status, "single", "Toronto has no second price source and no SEC filings");
+  const sp3 = await company("SPLT", true);
+  assert.ok(sp3.check.items.some((i) => i.id === "price" && i.ok), "SPLT price matches Stooq");
+  assert.ok(sp3.check.items.filter((i) => i.id === "fcf").length >= 1, "SPLT cash flow is compared with SEC filings");
+  console.log("Second-source check passed.");
 }
