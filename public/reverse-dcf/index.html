@@ -60,6 +60,14 @@ button,input,select{font:inherit;color:inherit}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#050A16;font-weight:600}
 .bhint{font-size:13px;color:var(--muted);margin-top:8px;max-width:64ch}
+.dcheck{margin-top:14px;font-size:13.5px;color:var(--muted)}
+.dcheck .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--muted)}
+.dcheck.ok .dot{background:#7FD6A4;box-shadow:0 0 8px rgba(127,214,164,.7)}
+.dcheck.warn .dot{background:#F2C46D;box-shadow:0 0 8px rgba(242,196,109,.7)}
+.dcheck.warn .sum{color:var(--ink)}
+.dcheck ul{margin:8px 0 0;padding-left:18px}
+.dcheck li{margin:3px 0}
+.dcheck li.bad{color:#F2C46D}
 .paylead{font-family:var(--display);font-size:19px;line-height:1.4;margin-top:20px;max-width:46ch}
 .verdict{font-family:var(--display);font-size:18px;line-height:1.4;margin:0 0 18px;max-width:50ch}
 .rangeline{font-size:14px;color:var(--muted);margin-top:12px}
@@ -209,6 +217,7 @@ footer a{color:inherit}
         <p class="bhint" id="basisHint"></p>
       </div>
       <div class="notice" id="acqNote" hidden></div>
+      <div class="dcheck" id="dataCheck" hidden></div>
       <p class="paylead" id="payLead"></p>
       <dl class="facts">
         <div class="fact"><dt><label for="inPrice" data-i18n="price"></label></dt><dd><input id="inPrice" inputmode="decimal"><small id="priceNote"></small></dd></div>
@@ -342,6 +351,13 @@ en: {
   acqNoteOn: "FCFA2S is {name}'s own non-IFRS measure, taken from its annual results for {a} to {b}. Per share uses the weighted average shares the company reports. The latest figure is for {b}; type your own number in the box to use the last twelve months.",
   acqNoteNoData: "This looks like a serial acquirer. Free cash flow is counted before spending on acquisitions, so growth bought with that cash is inside the answer. Consider the earnings measure, or type your own figure for cash flow available to shareholders.",
   fyReported: "fiscal year {y}, as the company reports it",
+  chkOk: "Data check passed. Price and cash flow agree with a second source ({src}) within tolerance.",
+  chkWarn: "Data check: Yahoo and a second source disagree. Compare the figures with the company's report before you rely on them.",
+  chkSingle: "Data check: only Yahoo had this ticker, so nothing was cross-checked. Compare with the company's own report.",
+  chkManual: "FCFA2S is typed in from the company's results releases. It isn't cross-checked automatically.",
+  chkShow: "Show the checks", chkTol: "Tolerance: price 3%, cash flow 5%.",
+  chkPrice: "Share price vs Stooq ({d})", chkFcf: "Free cash flow {y} vs SEC filings", chkInt: "Free cash flow {y} vs operating cash flow minus capex",
+  chkLine: "{label}: {a} vs {b}, {diff} apart",
   cmpPriced: "Priced in, per year",
   vLess: "If it keeps growing at {which} of {pace}, you earn about {ret} a year from today's price, more than the {r} you require. You're not overpaying if the past repeats.",
   vSame: "If it keeps growing at {which} of {pace}, you earn about {ret} a year from today's price, close to the {r} you require. The price is about fair if the past repeats.",
@@ -443,6 +459,13 @@ no: {
   acqNoteOn: "FCFA2S er {name} sitt eget mål (ikke IFRS), hentet fra årsresultatene for {a} til {b}. Per aksje brukes vektet snitt av aksjer slik selskapet selv rapporterer. Siste tall gjelder {b}; skriv inn eget tall i feltet for å bruke siste 12 måneder.",
   acqNoteNoData: "Dette ser ut som en serieoppkjøper. Fri kontantstrøm regnes før oppkjøp, så vekst som er kjøpt med de pengene ligger i svaret. Vurder målet resultat, eller skriv inn ditt eget tall for kontantstrøm til aksjonærene.",
   fyReported: "regnskapsår {y}, slik selskapet rapporterer det",
+  chkOk: "Datasjekk bestått. Kurs og kontantstrøm stemmer med en andre kilde ({src}) innenfor toleransen.",
+  chkWarn: "Datasjekk: Yahoo og en andre kilde er uenige. Sammenlign tallene med selskapets rapport før du bruker dem.",
+  chkSingle: "Datasjekk: bare Yahoo hadde denne tickeren, så ingenting er krysssjekket. Sammenlign med selskapets egen rapport.",
+  chkManual: "FCFA2S er lagt inn fra selskapets resultatmeldinger. Det krysssjekkes ikke automatisk.",
+  chkShow: "Vis sjekkene", chkTol: "Toleranse: kurs 3 %, kontantstrøm 5 %.",
+  chkPrice: "Aksjekurs mot Stooq ({d})", chkFcf: "Fri kontantstrøm {y} mot SEC-rapporter", chkInt: "Fri kontantstrøm {y} mot driftskontantstrøm minus investeringer",
+  chkLine: "{label}: {a} mot {b}, {diff} avvik",
   cmpPriced: "Priset inn, per år",
   vLess: "Fortsetter selskapet å vokse i {which} på {pace}, får du rundt {ret} i året fra dagens kurs, mer enn kravet ditt på {r}. Du betaler ikke for mye hvis fortiden gjentar seg.",
   vSame: "Fortsetter selskapet å vokse i {which} på {pace}, får du rundt {ret} i året fra dagens kurs, nær kravet ditt på {r}. Prisen er omtrent riktig hvis fortiden gjentar seg.",
@@ -740,6 +763,7 @@ function render() {
   $("fYield").textContent = multNow ? pct(1 / multNow, 1) : t("na");
   $("payLead").textContent = multNow ? t("payLead", { price: money(P), mult: mx(multNow, multNow < 20 ? 1 : 0), yld: pct(1 / multNow, 1), meas }) : "";
   drawAcqNote();
+  drawCheck();
 
   // answer
   const g = impliedGrowth(P, F, r, pay, S.n);
@@ -855,6 +879,33 @@ function drawBasis() {
     seg.append(btn);
   });
   $("basisHint").textContent = t("bh_" + S.basis + (S.basis === "fcf" && S.sbc ? "_sbc" : ""));
+}
+function drawCheck() {
+  const d = S.data, el = $("dataCheck");
+  const c = d && d.check;
+  el.hidden = !c;
+  if (!c) return;
+  const manual = S.basis === "fcfa2s" && d.fcfa2s;
+  el.className = "dcheck " + (c.status === "single" ? "" : c.status);
+  const sum = c.status === "ok" ? t("chkOk", { src: c.sources.join(", ") }) : c.status === "warn" ? t("chkWarn") : t("chkSingle");
+  el.textContent = "";
+  const sp = document.createElement("span"); sp.className = "sum";
+  const dot = document.createElement("span"); dot.className = "dot"; sp.append(dot, sum);
+  el.append(sp);
+  if (manual) { const m = document.createElement("div"); m.textContent = t("chkManual"); m.style.marginTop = "6px"; el.append(m); }
+  if (!c.items.length) return;
+  const det = document.createElement("details");
+  const sm = document.createElement("summary"); sm.textContent = t("chkShow"); det.append(sm);
+  const ul = document.createElement("ul");
+  c.items.forEach((i) => {
+    const label = i.id === "price" ? t("chkPrice", { d: i.asOf }) : i.id === "fcf" ? t("chkFcf", { y: i.year }) : t("chkInt", { y: i.year });
+    const fmt = i.id === "price" ? (v) => money(v, d.currency) : (v) => big(v, d.finCurrency);
+    const li = document.createElement("li"); if (!i.ok) li.className = "bad";
+    li.textContent = (i.ok ? "✓ " : "! ") + t("chkLine", { label, a: fmt(i.a), b: fmt(i.b), diff: pct(i.diff, 1) });
+    ul.append(li);
+  });
+  const tol = document.createElement("li"); tol.textContent = t("chkTol"); tol.style.listStyle = "none"; tol.style.marginLeft = "-18px"; ul.append(tol);
+  det.append(ul); el.append(det);
 }
 function drawAcqNote() {
   const d = S.data, n = $("acqNote");

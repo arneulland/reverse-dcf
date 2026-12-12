@@ -87,6 +87,10 @@ export function mockFetch(url) {
   }
   if (u.includes("apewisdom.io")) return json({ pages: 1, results: [{ ticker: "MSFT", mentions: "240", mentions_24h_ago: "160", rank: 8 }, { ticker: "NVDA", mentions: "1900", mentions_24h_ago: "2100", rank: 1 }] });
   if (u.includes("api.stocktwits.com")) return u.includes("MSFT") ? json({ symbol: { symbol: "MSFT", watchlist_count: 520000 } }) : json({}, 403);
+  if (u.includes("stooq.com/q/l/")) {
+    const q = decodeURIComponent((u.match(/[?&]s=([^&]+)/) || [])[1] || "");
+    return q === "splt.us" ? Promise.resolve(new Response("Symbol,Date,Close\nSPLT.US,2026-11-12,121.5\n")) : Promise.resolve(new Response("Symbol,Date,Close\n" + q.toUpperCase() + ",N/D,N/D\n"));
+  }
   if (u.includes("torghattencapital.substack.com/feed")) return Promise.resolve(new Response(`<?xml version="1.0"?><rss><channel><title>Torghatten Capital</title>
 <item><title><![CDATA[The Three-Page Deep Dive: Topicus]]></title><link>https://torghattencapital.substack.com/p/topicus</link><pubDate>Fri, 11 Dec 2026 07:00:00 GMT</pubDate><description><![CDATA[<p>Four questions, three pages. What Topicus earns for its owners &amp; what it costs.</p>]]></description></item>
 <item><title>Why FCFA2S, not free cash flow</title><link>https://torghattencapital.substack.com/p/fcfa2s</link><pubDate>Sat, 05 Dec 2026 07:00:00 GMT</pubDate><description>Serial acquirers.</description></item>
