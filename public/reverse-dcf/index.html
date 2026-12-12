@@ -82,6 +82,12 @@ button,input,select{font:inherit;color:inherit}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
 .chip:hover{border-color:var(--ink)}
 .linkbtn{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:14px}
+.notice.caution{border-left-color:#F2C46D}
+.notice .fixbtn{margin-top:8px;display:inline-block;font:600 13px var(--body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.notice .fixbtn:hover{border-color:var(--glow)}
+.adv{margin-top:14px}.adv summary{cursor:pointer;color:var(--muted);font-size:14px}.adv[open] summary{margin-bottom:10px}.fixed{margin-top:10px}
+.inputsline{margin-top:12px;font-size:13px;color:var(--muted)}
+.explain{margin-top:6px}.explain p{color:var(--muted);font-size:14.5px;max-width:68ch;margin-top:8px}.explain b{color:var(--ink)}
 .notice{margin-top:14px;padding:12px 14px;border-left:3px solid var(--mark);background:var(--surface);border-radius:0 8px 8px 0;font-size:14px}
 .status{margin-top:16px;color:var(--muted);font-size:14px}
 
@@ -208,6 +214,8 @@ footer a{color:inherit}
         <div class="fact"><dt id="lblYield"></dt><dd id="fYield"></dd></div>
       </dl>
       <div class="notice" id="warn" hidden></div>
+      <div class="notice caution" id="lowBase" hidden></div>
+      <p class="inputsline" id="inputsLine"></p>
     </section>
 
     <section class="answer" id="answer" aria-live="polite">
@@ -235,20 +243,31 @@ footer a{color:inherit}
       <details><summary data-i18n="showTable"></summary><div class="scroll"><table id="histTable"></table></div></details>
     </section>
 
+    <section class="block explain">
+      <h3 data-i18n="howH"></h3>
+      <p data-i18n-html="how1"></p><p data-i18n-html="how2"></p><p data-i18n-html="how3"></p>
+    </section>
+
     <section class="block">
       <h3 data-i18n="assumeH"></h3>
       <p class="hint" data-i18n="assumeP"></p>
       <div class="controls">
         <div class="ctl"><label for="rR"><span data-i18n="cReturn"></span><output id="oR"></output></label><input id="rR" type="range" min="4" max="20" step="0.5"></div>
+      </div>
+      <p class="hint fixed" id="fixedLine"></p>
+      <details class="adv"><summary data-i18n="advH"></summary>
+        <p class="hint" data-i18n="advP"></p>
+        <div class="controls">
         <div class="ctl"><label for="rM"><span id="cMultLab"></span><output id="oM"></output></label><input id="rM" type="range" min="5" max="50" step="1"><div class="note" id="mNote"></div></div>
         <div class="ctl"><label for="rN"><span data-i18n="cYears"></span><output id="oN"></output></label><input id="rN" type="range" min="3" max="15" step="1"></div>
         <div class="ctl"><label for="rD"><span data-i18n="cPayout"></span><output id="oD"></output></label><input id="rD" type="range" min="0" max="100" step="1"><div class="note" data-i18n="cPayoutNote"></div></div>
-      </div>
+        </div>
       <label class="check" id="sbcWrap"><input type="checkbox" id="cSbc"><span><span data-i18n="sbc"></span><small id="sbcNote"></small></span></label>
+      </details>
     </section>
 
     <section class="block">
-      <h3 data-i18n="scenH"></h3>
+      <details class="adv" id="scenDet"><summary><b data-i18n="scenH"></b></summary>
       <p class="hint" data-i18n="scenP"></p>
       <div class="scroll"><table id="scen">
         <thead><tr><th></th><th data-i18n="sGrowth"></th><th data-i18n="sMult"></th><th data-i18n="sRet"></th><th id="sPriceH"></th></tr></thead>
@@ -264,6 +283,7 @@ footer a{color:inherit}
         <button class="btn ghost" type="button" id="copyLink" data-i18n="copyLink"></button>
       </div>
       <div class="summary" id="summary"></div>
+          </details>
     </section>
 
     <section class="block">
@@ -307,6 +327,9 @@ en: {
   lbl_f0_fcf: "Free cash flow per share", lbl_f0_eps: "Earnings per share", lbl_f0_fcfa2s: "FCFA2S per share",
   lbl_mult_fcf: "Price to free cash flow", lbl_mult_eps: "Price to earnings", lbl_mult_fcfa2s: "Price to FCFA2S",
   lbl_yield_fcf: "Free cash flow yield", lbl_yield_eps: "Earnings yield", lbl_yield_fcfa2s: "FCFA2S yield",
+  lowBase: "The starting {meas} of {now} is {pct} below the median of the last {n} years ({med}). One-off items, such as a tax payment, a legal settlement or an acquisition payment, can do that. If so, the price assumes far less growth than the number below suggests, because the base is too low.", useTypical: "Use {med} instead",
+  inputsLine: "Calculation uses: share price {price}; starting {meas} {f0} ({basis}); required return {r}; {n} years; exit multiple {m}x; {pay} of the cash paid out.", inBasisEdited: "your number", inBasisAuto: "from the data",
+  howH: "How to read this page", how1: "<b>Price assumes</b> is the growth a year, for the years you choose, that you must believe in to earn your required return if you buy today.", how2: "<b>It has delivered</b> is what the company actually grew per share in the past. If the price asks for more than that, the future has to beat the past.", how3: "<b>Check the starting number first.</b> Everything rests on it. A one-off payment in the latest year makes the starting point too low, so the answer looks extreme. Edit it above if so.",
   payLead: "At {price} a share you pay {mult} {meas}. Put the other way, the business produces {yld} of the price each year in {meas}, before any growth.",
   acqNoteAcq: "{name} is a serial acquirer. Reported free cash flow includes cash that belongs to minority holders and is counted before acquisitions, so it overstates what an owner can take out. Switch to FCFA2S.",
   acqNoteOn: "FCFA2S is {name}'s own non-IFRS measure, taken from its annual results for {a} to {b}. Per share uses the weighted average shares the company reports. The latest figure is for {b}; type your own number in the box to use the last twelve months.",
@@ -332,7 +355,7 @@ en: {
   split: "How the {r} adds up: growth {g}, multiple going from {now} to {then} {m}, dividends {d}.",
   negF: "{meas} is zero or negative, so the price can't be explained by the current figure. Enter a normalised figure to continue.",
   negG: "The price assumes {meas} shrinks. That is {g} a year for {n} years.",
-  assumeH: "Your assumptions", assumeP: "Three numbers drive the answer. Move them and everything below updates.",
+  assumeH: "One assumption: the return you want", assumeP: "Pick the yearly return you need to be happy. Everything else is set for you, and the line below says how.", advH: "Fine-tune (rarely needed)", advP: "These are set by rules, not guesses. Change them only if you have a reason.", fixedLine: "Set for you: {n} years of growth, then growth fades to 3% a year forever. That is worth {m}x cash flow at the end, never more than today\u2019s multiple.",
   cReturn: "Return you require", cMult: "Price to {mn} in {y}", cYears: "Years", cPayout: "Share of cash flow paid as dividends",
   cPayoutNote: "Buybacks count as growth per share, not as payout.",
   mNote: "Today {now}. Range since {from}: {lo} to {hi}.", mNoteShort: "Today {now}.",
@@ -340,9 +363,9 @@ en: {
   histH: "Track record", histP: "{lbl} by fiscal year, in {cur}.",
   hCagr: "Growth per year, {a} to {b}", hCagrNone: "Growth per year", hRange: "Price to {mn} range", na: "n/a",
   showTable: "Show the numbers", tYear: "Fiscal year", tFcf: "Free cash flow", tShares: "Shares", tPs: "Per share", tPx: "Year-end price", tMult: "Price / figure",
-  scenH: "Scenarios", scenP: "What you earn per year from today's price if growth and the ending multiple turn out differently. Edit any number.",
+  scenH: "Test your own view", scenP: "What you earn per year from today's price if growth turns out differently. The rows start at history and three points either side. Edit any number.",
   sGrowth: "Growth", sMult: "Multiple", sRet: "Return a year", sPrice: "Price in {y}",
-  bear: "Bear", base: "Base", bull: "Bull", pricedIn: "Priced in", history: "History",
+  bear: "3 pts below history", base: "Repeats history", bull: "3 pts above history", pricedIn: "Priced in", history: "History",
   copySum: "Copy summary", copyLink: "Copy link", copied: "Copied",
   howH: "How it works",
   howP: "The value of a share today is the dividends you collect plus the price you can sell at later, discounted at the return you require. The tool sets that value equal to today's price and solves for the growth per share that makes it true. Free cash flow is cash from operations minus capital expenditure. Acquisition spending is not deducted, so for a serial acquirer it includes growth bought with that cash and cash that belongs to minority holders. For those companies use FCFA2S, the company's own measure of the cash left for shareholders.",
@@ -379,6 +402,9 @@ no: {
   lbl_f0_fcf: "Fri kontantstrøm per aksje", lbl_f0_eps: "Resultat per aksje", lbl_f0_fcfa2s: "FCFA2S per aksje",
   lbl_mult_fcf: "Kurs / fri kontantstrøm", lbl_mult_eps: "Kurs / resultat", lbl_mult_fcfa2s: "Kurs / FCFA2S",
   lbl_yield_fcf: "Kontantstrømavkastning", lbl_yield_eps: "Resultatavkastning", lbl_yield_fcfa2s: "FCFA2S-avkastning",
+  lowBase: "Startverdien for {meas} på {now} ligger {pct} under medianen for de siste {n} årene ({med}). Engangsposter, for eksempel en skatteutbetaling, et rettsoppgjør eller en oppkjøpsbetaling, kan gjøre dette. Hvis det stemmer, krever kursen mye mindre vekst enn tallet under antyder, fordi grunnlaget er for lavt.", useTypical: "Bruk {med} i stedet",
+  inputsLine: "Beregningen bruker: kurs {price}; startverdi for {meas} {f0} ({basis}); avkastningskrav {r}; {n} år; sluttmultippel {m}x; {pay} av kontantstrømmen utbetalt.", inBasisEdited: "ditt tall", inBasisAuto: "fra dataene",
+  howH: "Slik leser du siden", how1: "<b>Kursen forutsetter</b> er veksten per år, i årene du velger, som du må tro på for å nå avkastningskravet hvis du kjøper i dag.", how2: "<b>Har levert</b> er hva selskapet faktisk har vokst per aksje tidligere. Krever kursen mer enn det, må fremtiden slå fortiden.", how3: "<b>Sjekk startverdien først.</b> Alt hviler på den. En engangspost i siste år gjør startpunktet for lavt, og svaret ser ekstremt ut. Rediger tallet over hvis det stemmer.",
   payLead: "Til {price} per aksje betaler du {mult} {meas}. Sagt motsatt skaper selskapet {yld} av kursen hvert år i {meas}, før noen vekst.",
   acqNoteAcq: "{name} er en serieoppkjøper. Rapportert fri kontantstrøm inkluderer kontanter som tilhører minoritetseiere og regnes før oppkjøp, så den overdriver hva en eier kan ta ut. Bytt til FCFA2S.",
   acqNoteOn: "FCFA2S er {name} sitt eget mål (ikke IFRS), hentet fra årsresultatene for {a} til {b}. Per aksje brukes vektet snitt av aksjer slik selskapet selv rapporterer. Siste tall gjelder {b}; skriv inn eget tall i feltet for å bruke siste 12 måneder.",
@@ -404,7 +430,7 @@ no: {
   split: "Slik blir det {r}: vekst {g}, multippel fra {now} til {then} {m}, utbytte {d}.",
   negF: "{meas} er null eller negativ, så kursen kan ikke forklares med dagens tall. Legg inn et normalisert tall for å gå videre.",
   negG: "Kursen forutsetter at {meas} krymper, med {g} per år i {n} år.",
-  assumeH: "Dine forutsetninger", assumeP: "Tre tall styrer svaret. Flytt på dem, så oppdateres alt under.",
+  assumeH: "Én forutsetning: avkastningen du vil ha", assumeP: "Velg årlig avkastning du trenger for å være fornøyd. Alt annet er satt for deg, og linjen under forklarer hvordan.", advH: "Finjuster (sjelden nødvendig)", advP: "Disse styres av regler, ikke gjetting. Endre dem bare hvis du har en grunn.", fixedLine: "Satt for deg: {n} år med vekst, deretter avtar veksten til 3 % i året for alltid. Det er verdt {m}x kontantstrøm til slutt, aldri mer enn dagens multippel.",
   cReturn: "Avkastningskrav", cMult: "Kurs / {mn} i {y}", cYears: "Antall år", cPayout: "Andel av kontantstrømmen betalt som utbytte",
   cPayoutNote: "Tilbakekjøp teller som vekst per aksje, ikke som utdeling.",
   mNote: "I dag {now}. Intervall siden {from}: {lo} til {hi}.", mNoteShort: "I dag {now}.",
@@ -412,9 +438,9 @@ no: {
   histH: "Historikk", histP: "{lbl} per regnskapsår, i {cur}.",
   hCagr: "Årlig vekst, {a} til {b}", hCagrNone: "Årlig vekst", hRange: "Intervall for kurs / {mn}", na: "i.t.",
   showTable: "Vis tallene", tYear: "Regnskapsår", tFcf: "Fri kontantstrøm", tShares: "Aksjer", tPs: "Per aksje", tPx: "Kurs ved årsslutt", tMult: "Kurs / tall",
-  scenH: "Scenarier", scenP: "Årlig avkastning fra dagens kurs hvis veksten og sluttmultippelen blir annerledes. Alle tall kan endres.",
+  scenH: "Test din egen vurdering", scenP: "Årlig avkastning fra dagens kurs hvis veksten blir annerledes. Radene starter ved historikken og tre prosentpoeng på hver side. Alle tall kan endres.",
   sGrowth: "Vekst", sMult: "Multippel", sRet: "Avkastning per år", sPrice: "Kurs i {y}",
-  bear: "Svakt", base: "Basis", bull: "Sterkt", pricedIn: "Priset inn", history: "Historikk",
+  bear: "3 pp under historikk", base: "Gjentar historikken", bull: "3 pp over historikk", pricedIn: "Priset inn", history: "Historikk",
   copySum: "Kopier sammendrag", copyLink: "Kopier lenke", copied: "Kopiert",
   howH: "Slik virker det",
   howP: "Verdien av en aksje i dag er utbyttene du mottar pluss prisen du kan selge for senere, diskontert med avkastningskravet ditt. Verktøyet setter den verdien lik dagens kurs og løser for veksten per aksje som får regnestykket til å gå opp. Fri kontantstrøm er kontantstrøm fra drift minus investeringer i varige driftsmidler. Oppkjøp trekkes ikke fra, så for en serieoppkjøper inkluderer den vekst kjøpt med de pengene og kontanter som tilhører minoritetseiere. For slike selskaper bruker du FCFA2S, selskapets eget mål på kontantene som er igjen til aksjonærene.",
@@ -601,15 +627,16 @@ async function loadSymbol(sym) {
   }
 }
 function setDefaults(multNow, hist) {
-  S.m = multNow ? clamp(Math.round(multNow * 0.8), 8, 25) : 18;
-  S.r = 9; S.n = 10;
+  S.r = 9; S.n = 10; S.mManual = false;
+  S.m = exitMultiple(S.r / 100, multNow);
   const g0 = impliedGrowth(S.price, S.f0, S.r / 100, S.m, S.n, S.d / 100);
-  const h = hist && hist.cagr > 0 ? clamp(hist.cagr * 100, 4, 25) : clamp((g0 ?? 0.06) * 100 + 3, 4, 25);
-  const mm = multNow ? clamp(multNow, 8, 35) : 20;
+  // Your-view rows: history, and three points either side. Nothing else is assumed.
+  const h = hist ? hist.cagr * 100 : g0 != null ? g0 * 100 : 6;
+  const g = (x) => Math.round(clamp(x, -10, 40));
   S.scen = {
-    bull: { g: Math.round(h), m: Math.round(mm) },
-    base: { g: Math.round(h * 0.65), m: Math.round(clamp(mm * 0.85, 7, 30)) },
-    bear: { g: Math.round(h * 0.35), m: Math.round(clamp(mm * 0.7, 6, 25)) },
+    bull: { g: g(h + 3), m: S.m },
+    base: { g: g(h), m: S.m },
+    bear: { g: g(h - 3), m: S.m },
   };
 }
 // Re-derive the figure, payout and scenarios for the chosen measure.
@@ -711,6 +738,19 @@ function render() {
   $("warn").hidden = !warns.length; $("warn").textContent = warns.join(" ");
 
   const P = S.price, F = S.f0, r = S.r / 100, pay = S.d / 100;
+  {
+    const lb = d && S.basis !== "fcfa2s" && F > 0 ? lowBase(dv.rows.map((x) => x.ps * x.fx), F) : null, box = $("lowBase");
+    box.hidden = !lb; box.textContent = "";
+    if (lb) {
+      const med = num(lb.median, 2);
+      box.append(t("lowBase", { meas: mps, now: num(F, 2), pct: Math.round(lb.below * 100) + "%", n: lb.years, med }), document.createElement("br"));
+      const bt = document.createElement("button"); bt.type = "button"; bt.className = "fixbtn"; bt.textContent = t("useTypical", { med });
+      bt.onclick = () => { S.f0 = lb.median; S.f0Manual = true; $("inF0").value = num(S.f0, 2); render(); };
+      box.append(bt);
+    }
+    $("fixedLine").textContent = t("fixedLine", { n: S.n, m: S.m });
+    $("inputsLine").textContent = P > 0 && F > 0 ? t("inputsLine", { price: money(P), meas: mps, f0: num(F, 2), basis: t(S.f0Manual ? "inBasisEdited" : "inBasisAuto"), r: S.r + "%", n: S.n, m: S.m, pay: S.d + "%" }) : "";
+  }
   const multNow = P > 0 && F > 0 ? P / F : null;
   $("fMult").textContent = mx(multNow, multNow && multNow < 20 ? 1 : 0);
   $("fYield").textContent = multNow ? pct(1 / multNow, 1) : t("na");
@@ -992,7 +1032,16 @@ document.querySelectorAll(".chip").forEach((b) => (b.onclick = () => loadSymbol(
 $("manualBtn").onclick = loadManual;
 $("inPrice").addEventListener("input", () => { const v = parse($("inPrice").value); if (v != null) { S.price = v; S.priceManual = true; render(); } });
 $("inF0").addEventListener("input", () => { const v = parse($("inF0").value); if (v != null) { S.f0 = v; S.f0Manual = true; render(); try { history.replaceState(null, "", shareUrl().replace(location.origin + location.pathname, "")); } catch (e) {} } });
-[["rR", "r"], ["rM", "m"], ["rN", "n"], ["rD", "d"]].forEach(([id, k]) => $(id).addEventListener("input", () => { S[k] = parseFloat($(id).value); render(); }));
+[["rR", "r"], ["rM", "m"], ["rN", "n"], ["rD", "d"]].forEach(([id, k]) => $(id).addEventListener("input", () => {
+  S[k] = parseFloat($(id).value);
+  if (k === "m") S.mManual = true;
+  if (k === "r" && !S.mManual) {
+    const dv = derive(); const mult = S.price > 0 && S.f0 > 0 ? S.price / S.f0 : null;
+    S.m = exitMultiple(S.r / 100, mult);
+    for (const key of ["bear", "base", "bull"]) S.scen[key].m = S.m;
+  }
+  render();
+}));
 $("cSbc").addEventListener("change", () => {
   S.sbc = $("cSbc").checked; S.f0Manual = false;
   S.f0 = derive().ttmPs; $("inF0").value = num(S.f0, 2); render();

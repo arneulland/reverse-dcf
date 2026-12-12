@@ -51,6 +51,18 @@ assert.equal(csu.annual.length, 4);
 assert.ok(csu.annual.every((r) => r.price > 0 && r.fx > 1.1), "year-end price and fx present");
 assert.equal(csu.ttm.dividends, 8.5e7, "dividends are positive");
 
+// Visa-style filer: SEC years have cash flow but no share count (tagged per share class).
+{
+  const [c, fund] = await Promise.all([chart("SPLT"), fundamentals("SPLT")]);
+  const real = await history("SPLT");
+  const old = real.filter((r) => r.date < fund.annualFreeCashFlow[0].date.slice(0, 4) + "-01-01");
+  const noShares = real.map((r) => ({ ...r, shares: null }));
+  if (noShares.length) {
+    const b = buildCompany({ symbol: "SPLT", chart: c, fund, edgarRows: noShares });
+    assert.ok(b.annual.length >= fund.annualFreeCashFlow.length, "rows without share counts do not drop Yahoo years");
+    if (b.annual.length > fund.annualFreeCashFlow.length) assert.ok(b.warnings.includes("shares_held_constant"), "held share counts are flagged");
+  }
+}
 const sp = await company("SPLT", true);
 assert.deepEqual(sp.sources, ["yahoo", "edgar"]);
 assert.equal(sp.annual[0].year, 2014); assert.equal(sp.annual.length, 12);
@@ -572,8 +584,8 @@ console.log("Payout checks passed.");
   const sn = snapshot(csu4);
   assert.equal(sn.basis, "fcfa2s");
   near(sn.hist.cagr, 0.171, 0.002, "snapshot history matches the page (17.1%)");
-  near(sn.priced, 0.113, 0.002, "snapshot priced-in growth matches the page (11.3%)");
-  assert.equal(sn.verdict, "less");
+  near(sn.priced, 0.151, 0.002, "snapshot priced-in growth matches the page (15.1%)");
+  assert.equal(sn.verdict, "same", "15.1% priced in against 17.1% delivered is within 2 points");
   near(sn.mult, 30.1, 0.1, "snapshot multiple");
   const sp4 = snapshot(await company("SPLT", false));
   assert.equal(sp4.basis, "fcf"); assert.ok(sp4.priced != null && sp4.hist, "ordinary company uses free cash flow");
@@ -589,5 +601,15 @@ console.log("Payout checks passed.");
   const out = {}; const res = { setHeader() {}, status(c) { out.code = c; return this; }, json(b) { out.body = b; } };
   await (await import("../api/health.js")).default({ query: { feed: "1" } }, res);
   assert.equal(out.code, 200); assert.equal(out.body.posts.length, 2, "front page feed comes from /api/health?feed=1");
+  // Low-base check: Coca-Cola's reported FCF per share was cut by one-off payments (2021-25 from StockAnalysis).
+  const { lowBase, exitMultiple } = mod.exports;
+  assert.equal(exitMultiple(0.09, 40), 17, "steady-state multiple at 9% return and 3% terminal growth");
+  assert.equal(exitMultiple(0.09, 12), 12, "never above today's multiple");
+  assert.equal(exitMultiple(0.10, 40), 15);
+  const ko = lowBase([2.59, 2.19, 2.25, 1.10, 1.23], 1.23);
+  assert.ok(ko && Math.abs(ko.median - 2.19) < 1e-9 && ko.below > 0.4, "KO-style one-off year is flagged against the median");
+  assert.equal(lowBase([2.59, 2.19, 2.25, 2.4, 2.3], 2.2), null, "a normal year is not flagged");
+  assert.equal(lowBase([1, 2], 0.1), null, "too little history: no flag");
+  assert.equal(lowBase([2, 2, 2, 2, 2], -1), null, "negative base is handled elsewhere");
   console.log("Front page checks passed.");
 }
