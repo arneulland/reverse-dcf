@@ -589,5 +589,12 @@ console.log("Payout checks passed.");
   const out = {}; const res = { setHeader() {}, status(c) { out.code = c; return this; }, json(b) { out.body = b; } };
   await (await import("../api/health.js")).default({ query: { feed: "1" } }, res);
   assert.equal(out.code, 200); assert.equal(out.body.posts.length, 2, "front page feed comes from /api/health?feed=1");
+  // Low-base check: Coca-Cola's reported FCF per share was cut by one-off payments (2021-25 from StockAnalysis).
+  const { lowBase } = mod.exports;
+  const ko = lowBase([2.59, 2.19, 2.25, 1.10, 1.23], 1.23);
+  assert.ok(ko && Math.abs(ko.median - 2.19) < 1e-9 && ko.below > 0.4, "KO-style one-off year is flagged against the median");
+  assert.equal(lowBase([2.59, 2.19, 2.25, 2.4, 2.3], 2.2), null, "a normal year is not flagged");
+  assert.equal(lowBase([1, 2], 0.1), null, "too little history: no flag");
+  assert.equal(lowBase([2, 2, 2, 2, 2], -1), null, "negative base is handled elsewhere");
   console.log("Front page checks passed.");
 }

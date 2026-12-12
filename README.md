@@ -190,3 +190,7 @@ These are manual copies. Check them against the next release before quoting them
 - **Watchlist and Start here.** Stored in this browser only (`tc-watch`, `tc-watch-cache`, `tc-steps` in `localStorage`). Verdicts refresh on every visit. Cross-device lists need a database and are not built yet.
 - **Newsletter feed.** `GET /api/health?feed=1` returns the latest Substack posts (`lib/feed.js`, cached 30 minutes). It lives in `health.js` because the Hobby plan caps the project at 12 functions and `middleware.js` counts as one.
 - **Non-members.** The lookup is disabled and points to `/join`. The gated APIs stay gated.
+
+## One-off check
+
+`lowBase()` in `public/assets/model.js` flags a starting free cash flow (or earnings) per share that is more than 35% below the median of the last five positive years. The Reverse DCF page then shows a notice with a one-click "use the typical year" fix. It exists because one-off payments distort the answer: Coca-Cola's reported FCF was $4.7bn in 2024 (a $6.0bn IRS deposit) and $5.3bn in 2025 (a $6.1bn fairlife payment) against about $11bn underlying, which makes the price look like it assumes mid-teens growth. A second data source cannot catch this, because every source reports the same distorted number. The median is a conservative proxy, not the company's own adjusted figure.

@@ -82,6 +82,11 @@ button,input,select{font:inherit;color:inherit}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
 .chip:hover{border-color:var(--ink)}
 .linkbtn{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:14px}
+.notice.caution{border-left-color:#F2C46D}
+.notice .fixbtn{margin-top:8px;display:inline-block;font:600 13px var(--body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.notice .fixbtn:hover{border-color:var(--glow)}
+.inputsline{margin-top:12px;font-size:13px;color:var(--muted)}
+.explain{margin-top:6px}.explain p{color:var(--muted);font-size:14.5px;max-width:68ch;margin-top:8px}.explain b{color:var(--ink)}
 .notice{margin-top:14px;padding:12px 14px;border-left:3px solid var(--mark);background:var(--surface);border-radius:0 8px 8px 0;font-size:14px}
 .status{margin-top:16px;color:var(--muted);font-size:14px}
 
@@ -208,6 +213,8 @@ footer a{color:inherit}
         <div class="fact"><dt id="lblYield"></dt><dd id="fYield"></dd></div>
       </dl>
       <div class="notice" id="warn" hidden></div>
+      <div class="notice caution" id="lowBase" hidden></div>
+      <p class="inputsline" id="inputsLine"></p>
     </section>
 
     <section class="answer" id="answer" aria-live="polite">
@@ -233,6 +240,11 @@ footer a{color:inherit}
       <div class="chartwrap" id="chartwrap"><svg id="chart" role="img"></svg><div class="tip" id="tip" hidden></div></div>
       <p class="rangeline"><span id="hRangeLab"></span>: <b id="hRange"></b></p>
       <details><summary data-i18n="showTable"></summary><div class="scroll"><table id="histTable"></table></div></details>
+    </section>
+
+    <section class="block explain">
+      <h3 data-i18n="howH"></h3>
+      <p data-i18n-html="how1"></p><p data-i18n-html="how2"></p><p data-i18n-html="how3"></p>
     </section>
 
     <section class="block">
@@ -307,6 +319,9 @@ en: {
   lbl_f0_fcf: "Free cash flow per share", lbl_f0_eps: "Earnings per share", lbl_f0_fcfa2s: "FCFA2S per share",
   lbl_mult_fcf: "Price to free cash flow", lbl_mult_eps: "Price to earnings", lbl_mult_fcfa2s: "Price to FCFA2S",
   lbl_yield_fcf: "Free cash flow yield", lbl_yield_eps: "Earnings yield", lbl_yield_fcfa2s: "FCFA2S yield",
+  lowBase: "The starting {meas} of {now} is {pct} below the median of the last {n} years ({med}). One-off items, such as a tax payment, a legal settlement or an acquisition payment, can do that. If so, the price assumes far less growth than the number below suggests, because the base is too low.", useTypical: "Use {med} instead",
+  inputsLine: "Calculation uses: share price {price}; starting {meas} {f0} ({basis}); required return {r}; {n} years; exit multiple {m}x; {pay} of the cash paid out.", inBasisEdited: "your number", inBasisAuto: "from the data",
+  howH: "How to read this page", how1: "<b>Price assumes</b> is the growth a year, for the years you choose, that you must believe in to earn your required return if you buy today.", how2: "<b>It has delivered</b> is what the company actually grew per share in the past. If the price asks for more than that, the future has to beat the past.", how3: "<b>Check the starting number first.</b> Everything rests on it. A one-off payment in the latest year makes the starting point too low, so the answer looks extreme. Edit it above if so.",
   payLead: "At {price} a share you pay {mult} {meas}. Put the other way, the business produces {yld} of the price each year in {meas}, before any growth.",
   acqNoteAcq: "{name} is a serial acquirer. Reported free cash flow includes cash that belongs to minority holders and is counted before acquisitions, so it overstates what an owner can take out. Switch to FCFA2S.",
   acqNoteOn: "FCFA2S is {name}'s own non-IFRS measure, taken from its annual results for {a} to {b}. Per share uses the weighted average shares the company reports. The latest figure is for {b}; type your own number in the box to use the last twelve months.",
@@ -379,6 +394,9 @@ no: {
   lbl_f0_fcf: "Fri kontantstrøm per aksje", lbl_f0_eps: "Resultat per aksje", lbl_f0_fcfa2s: "FCFA2S per aksje",
   lbl_mult_fcf: "Kurs / fri kontantstrøm", lbl_mult_eps: "Kurs / resultat", lbl_mult_fcfa2s: "Kurs / FCFA2S",
   lbl_yield_fcf: "Kontantstrømavkastning", lbl_yield_eps: "Resultatavkastning", lbl_yield_fcfa2s: "FCFA2S-avkastning",
+  lowBase: "Startverdien for {meas} på {now} ligger {pct} under medianen for de siste {n} årene ({med}). Engangsposter, for eksempel en skatteutbetaling, et rettsoppgjør eller en oppkjøpsbetaling, kan gjøre dette. Hvis det stemmer, krever kursen mye mindre vekst enn tallet under antyder, fordi grunnlaget er for lavt.", useTypical: "Bruk {med} i stedet",
+  inputsLine: "Beregningen bruker: kurs {price}; startverdi for {meas} {f0} ({basis}); avkastningskrav {r}; {n} år; sluttmultippel {m}x; {pay} av kontantstrømmen utbetalt.", inBasisEdited: "ditt tall", inBasisAuto: "fra dataene",
+  howH: "Slik leser du siden", how1: "<b>Kursen forutsetter</b> er veksten per år, i årene du velger, som du må tro på for å nå avkastningskravet hvis du kjøper i dag.", how2: "<b>Har levert</b> er hva selskapet faktisk har vokst per aksje tidligere. Krever kursen mer enn det, må fremtiden slå fortiden.", how3: "<b>Sjekk startverdien først.</b> Alt hviler på den. En engangspost i siste år gjør startpunktet for lavt, og svaret ser ekstremt ut. Rediger tallet over hvis det stemmer.",
   payLead: "Til {price} per aksje betaler du {mult} {meas}. Sagt motsatt skaper selskapet {yld} av kursen hvert år i {meas}, før noen vekst.",
   acqNoteAcq: "{name} er en serieoppkjøper. Rapportert fri kontantstrøm inkluderer kontanter som tilhører minoritetseiere og regnes før oppkjøp, så den overdriver hva en eier kan ta ut. Bytt til FCFA2S.",
   acqNoteOn: "FCFA2S er {name} sitt eget mål (ikke IFRS), hentet fra årsresultatene for {a} til {b}. Per aksje brukes vektet snitt av aksjer slik selskapet selv rapporterer. Siste tall gjelder {b}; skriv inn eget tall i feltet for å bruke siste 12 måneder.",
@@ -711,6 +729,18 @@ function render() {
   $("warn").hidden = !warns.length; $("warn").textContent = warns.join(" ");
 
   const P = S.price, F = S.f0, r = S.r / 100, pay = S.d / 100;
+  {
+    const lb = d && S.basis !== "fcfa2s" && F > 0 ? lowBase(dv.rows.map((x) => x.ps * x.fx), F) : null, box = $("lowBase");
+    box.hidden = !lb; box.textContent = "";
+    if (lb) {
+      const med = num(lb.median, 2);
+      box.append(t("lowBase", { meas: mps, now: num(F, 2), pct: Math.round(lb.below * 100) + "%", n: lb.years, med }), document.createElement("br"));
+      const bt = document.createElement("button"); bt.type = "button"; bt.className = "fixbtn"; bt.textContent = t("useTypical", { med });
+      bt.onclick = () => { S.f0 = lb.median; S.f0Manual = true; $("inF0").value = num(S.f0, 2); render(); };
+      box.append(bt);
+    }
+    $("inputsLine").textContent = P > 0 && F > 0 ? t("inputsLine", { price: money(P), meas: mps, f0: num(F, 2), basis: t(S.f0Manual ? "inBasisEdited" : "inBasisAuto"), r: S.r + "%", n: S.n, m: S.m, pay: S.d + "%" }) : "";
+  }
   const multNow = P > 0 && F > 0 ? P / F : null;
   $("fMult").textContent = mx(multNow, multNow && multNow < 20 ? 1 : 0);
   $("fYield").textContent = multNow ? pct(1 / multNow, 1) : t("na");
