@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tc.css">
 <style>
 :root{
   color-scheme:dark;
@@ -32,7 +33,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background:
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--night);color:var(--ink);font:400 16px/1.5 var(--body);font-variant-numeric:tabular-nums}
-main{max-width:720px;margin:0 auto;padding:20px 16px 64px}
+main{max-width:820px;margin:0 auto;padding:20px 16px 64px}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;margin:0;letter-spacing:-.01em}
 p{margin:0}
 button,input,select{font:inherit;color:inherit}
@@ -50,6 +51,19 @@ button,input,select{font:inherit;color:inherit}
 .lang button{border:0;background:transparent;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
 .lang button[aria-pressed="true"]{background:var(--ink);color:#050A16}
 
+.toolbar{display:flex;justify-content:flex-end;margin:-8px 0 10px}
+.kicker{display:block;font:600 11px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--glow);margin-bottom:12px}
+.basis{margin-top:18px}
+.basislab{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:7px 16px;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#050A16;font-weight:600}
+.bhint{font-size:13px;color:var(--muted);margin-top:8px;max-width:64ch}
+.paylead{font-family:var(--display);font-size:19px;line-height:1.4;margin-top:20px;max-width:46ch}
+.verdict{font-family:var(--display);font-size:18px;line-height:1.4;margin:0 0 18px;max-width:50ch}
+.rangeline{font-size:14px;color:var(--muted);margin-top:12px}
+.rangeline b{color:var(--ink);font-weight:600}
 .intro h1{font-size:clamp(30px,8vw,46px);max-width:14ch}
 .intro p{color:var(--muted);margin-top:12px;max-width:52ch}
 .intro.compact h1{font-size:20px;max-width:none}
@@ -149,14 +163,11 @@ footer a{color:inherit}
 </head>
 <body>
 <main>
-  <div class="top">
-    <a class="brand" id="brand" href="/" aria-label="Members’ Corner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 485.57 74" role="img" aria-label="Torghatten Capital"><g transform="translate(0 0) scale(1.0) translate(0 -28.0)"><path d="M6 76 C10 72 18 62 26 54 C32 47 40 40 50 36 C58 33 70 32 78 36 C85 40 90 46 95 52 C100 58 108 67 114 76 Z M52 54 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z" fill="currentColor" fill-rule="evenodd"/><rect x="2" y="80.5" width="116" height="3" fill="var(--brand)"/></g><path transform="translate(143.226 31.872) scale(0.018000 -0.018000)" d="M792 1236V105L955 52V0H411V52L573 105V1236H243L112 960L43 969L89 1426H129L239 1352H1129L1239 1426H1279L1325 969L1256 960L1125 1236Z" fill="currentColor"/><path transform="translate(175.050 31.872) scale(0.018000 -0.018000)" d="M786 1374Q939 1374 1065.0 1323.5Q1191 1273 1282.5 1181.0Q1374 1089 1423.5 961.0Q1473 833 1473 678Q1473 523 1422.5 395.0Q1372 267 1279.5 173.5Q1187 80 1060.0 29.0Q933 -22 779 -22Q627 -22 500.5 28.5Q374 79 283.0 171.5Q192 264 142.0 392.0Q92 520 92 674Q92 829 142.5 957.5Q193 1086 286.0 1179.5Q379 1273 506.0 1323.5Q633 1374 786 1374ZM791 97Q930 97 1031.0 161.5Q1132 226 1186.5 346.5Q1241 467 1241 638Q1241 837 1183.0 974.5Q1125 1112 1019.5 1183.5Q914 1255 774 1255Q635 1255 534.0 1191.0Q433 1127 378.5 1006.0Q324 885 324 715Q324 517 382.5 379.0Q441 241 546.5 169.0Q652 97 791 97Z" fill="currentColor"/><path transform="translate(210.420 31.872) scale(0.018000 -0.018000)" d="M463 1352H707Q876 1352 978.5 1307.0Q1081 1262 1128.0 1185.0Q1175 1108 1175 1013Q1175 923 1136.0 852.5Q1097 782 1020 736Q952 696 856 679Q915 672 954 654Q1001 632 1031.0 586.5Q1061 541 1085 466L1168 214Q1190 149 1211.0 119.0Q1232 89 1260.5 81.5Q1289 74 1333 74V-1Q1225 -8 1158.0 -5.5Q1091 -3 1051.5 16.0Q1012 35 989.5 73.5Q967 112 948 177L870 426Q846 503 823.5 546.0Q801 589 766.0 606.5Q731 624 670 624H463V105L622 52V0H84V52L244 105V1247L84 1300V1352ZM679 737Q799 737 875.5 800.0Q952 863 952 987Q952 1067 918.0 1122.5Q884 1178 806.0 1207.0Q728 1236 596 1236H463V737Z" fill="currentColor"/><path transform="translate(241.776 31.872) scale(0.018000 -0.018000)" d="M1340 185 1380 106V85Q1309 52 1224.5 28.0Q1140 4 1047.0 -9.0Q954 -22 857 -22Q681 -22 539.5 24.0Q398 70 298.0 158.5Q198 247 145.0 374.5Q92 502 92 664Q93 880 186.5 1040.0Q280 1200 457.0 1287.0Q634 1374 884 1374Q960 1374 1029 1365Q1079 1358 1136 1344L1231 1417H1272L1324 936L1254 927L1114 1193Q1068 1218 1023 1232Q944 1257 845 1257Q715 1257 617.0 1222.5Q519 1188 453.5 1120.5Q388 1053 355.0 955.5Q322 858 322 732Q321 524 391.0 381.5Q461 239 584.5 166.5Q708 94 868 94Q933 94 996.0 105.0Q1059 116 1113 138Q1117 140 1121 141V503L937 560V612H1473V560L1340 507Z" fill="currentColor"/><path transform="translate(276.336 31.872) scale(0.018000 -0.018000)" d="M463 105 623 52V0H84V52L244 105V1247L84 1300V1352H623V1300L463 1247V748H1170V1247L1010 1300V1352H1548V1300L1388 1247V105L1548 52V0H1010V52L1170 105V631H463Z" fill="currentColor"/><path transform="translate(312.930 31.872) scale(0.018000 -0.018000)" d="M1323 107 1478 52V0H917V52L1089 105L935 478H421L276 105L440 52V0H-11V52L145 105L657 1368H791ZM888 590 669 1120 464 590Z" fill="currentColor"/><path transform="translate(346.482 31.872) scale(0.018000 -0.018000)" d="M792 1236V105L955 52V0H411V52L573 105V1236H243L112 960L43 969L89 1426H129L239 1352H1129L1239 1426H1279L1325 969L1256 960L1125 1236Z" fill="currentColor"/><path transform="translate(378.306 31.872) scale(0.018000 -0.018000)" d="M792 1236V105L955 52V0H411V52L573 105V1236H243L112 960L43 969L89 1426H129L239 1352H1129L1239 1426H1279L1325 969L1256 960L1125 1236Z" fill="currentColor"/><path transform="translate(410.130 31.872) scale(0.018000 -0.018000)" d="M934 969V448H843L822 652H463V115H1012L1179 406L1240 396L1164 -66H1124L1014 0H84V52L244 105V1247L84 1300V1352H999L1110 1410H1146L1204 969L1137 961L992 1237H463V766H822L843 969Z" fill="currentColor"/><path transform="translate(440.874 31.872) scale(0.018000 -0.018000)" d="M246 105V1233L79 1301V1352H482L1204 335V1247L1031 1300V1352H1481V1300L1322 1247V-13H1190L364 1151V105L537 52V0H87V52Z" fill="currentColor"/><path transform="translate(143.340 50.248) scale(0.012000 -0.012000)" d="M348 -12Q257 -12 191.0 28.5Q125 69 90.0 148.0Q55 227 55 345Q55 462 90.0 543.5Q125 625 191.0 667.5Q257 710 348 710Q438 710 499.5 670.0Q561 630 597 552L502 500Q484 550 446.5 579.5Q409 609 348 609Q267 609 221.0 553.0Q175 497 175 400V293Q175 197 221.0 143.0Q267 89 348 89Q410 89 450.0 121.5Q490 154 509 205L600 150Q565 75 501.5 31.5Q438 -12 348 -12Z" fill="currentColor"/><path transform="translate(157.188 50.248) scale(0.012000 -0.012000)" d="M638 0H520L459 189H198L136 0H22L260 698H401ZM431 286 362 493 330 594H325L293 493L224 286Z" fill="currentColor"/><path transform="translate(171.348 50.248) scale(0.012000 -0.012000)" d="M199 0H86V698H386Q450 698 495.5 672.0Q541 646 565.0 599.0Q589 552 589 488Q589 425 565.0 378.0Q541 331 495.5 304.5Q450 278 386 278H199ZM199 599V377H379Q407 377 427.5 387.0Q448 397 459.0 416.5Q470 436 470 464V512Q470 541 459.0 560.0Q448 579 427.5 589.0Q407 599 379 599Z" fill="currentColor"/><path transform="translate(185.112 50.248) scale(0.012000 -0.012000)" d="M358 0H56V92H150V606H56V698H358V606H263V92H358Z" fill="currentColor"/><path transform="translate(196.320 50.248) scale(0.012000 -0.012000)" d="M553 598H345V0H232V598H24V698H553Z" fill="currentColor"/><path transform="translate(209.484 50.248) scale(0.012000 -0.012000)" d="M638 0H520L459 189H198L136 0H22L260 698H401ZM431 286 362 493 330 594H325L293 493L224 286Z" fill="currentColor"/><path transform="translate(223.644 50.248) scale(0.012000 -0.012000)" d="M483 0H86V698H199V100H483Z" fill="currentColor"/></svg></a>
-    <div class="topr"><a class="corner" href="/">Members’ Corner</a>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-lang="no" aria-pressed="false">NO</button>
-    </div></div>
-  </div>
+  <div id="tc-top" data-nav></div>
+  <div class="toolbar"><div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="no" aria-pressed="false">NO</button>
+  </div></div>
 
   <header class="intro" id="intro">
     <span class="eyebrow">Valuation · Tool</span>
@@ -180,24 +191,48 @@ footer a{color:inherit}
 
   <div id="result" hidden>
     <section class="company">
+      <span class="kicker" data-i18n="k1"></span>
       <h2 id="cName"></h2>
       <div class="sub" id="cSub"></div>
+      <div class="basis" id="basisWrap" hidden>
+        <span class="basislab" data-i18n="basisH"></span>
+        <div class="seg" id="seg" role="group"></div>
+        <p class="bhint" id="basisHint"></p>
+      </div>
+      <div class="notice" id="acqNote" hidden></div>
+      <p class="paylead" id="payLead"></p>
       <dl class="facts">
         <div class="fact"><dt><label for="inPrice" data-i18n="price"></label></dt><dd><input id="inPrice" inputmode="decimal"><small id="priceNote"></small></dd></div>
-        <div class="fact"><dt><label for="inF0" data-i18n="fcfps"></label></dt><dd><input id="inF0" inputmode="decimal"><small id="f0Note"></small></dd></div>
-        <div class="fact"><dt data-i18n="multiple"></dt><dd id="fMult"></dd></div>
-        <div class="fact"><dt data-i18n="yield"></dt><dd id="fYield"></dd></div>
+        <div class="fact"><dt><label for="inF0" id="lblF0"></label></dt><dd><input id="inF0" inputmode="decimal"><small id="f0Note"></small></dd></div>
+        <div class="fact"><dt id="lblMult"></dt><dd id="fMult"></dd></div>
+        <div class="fact"><dt id="lblYield"></dt><dd id="fYield"></dd></div>
       </dl>
       <div class="notice" id="warn" hidden></div>
     </section>
 
     <section class="answer" id="answer" aria-live="polite">
+      <span class="kicker" data-i18n="k2"></span>
       <p class="lead" id="aLead"></p>
       <p class="big" id="aBig"></p>
       <p class="tail" id="aTail"></p>
       <p class="need" id="aNeed"></p>
       <p class="need" id="aSplit"></p>
       <div class="ruler" id="ruler" aria-hidden="true"></div>
+    </section>
+
+    <section class="block" id="histBlock">
+      <span class="kicker" data-i18n="k3"></span>
+      <h3 data-i18n="histH"></h3>
+      <p class="hint" id="histP"></p>
+      <dl class="record">
+        <div class="fact"><dt id="hCagrLab"></dt><dd id="hCagr"></dd></div>
+        <div class="fact"><dt data-i18n="cmpPriced"></dt><dd id="hPriced"></dd></div>
+      </dl>
+      <p class="verdict" id="hVerdict"></p>
+      <p class="hint" id="hCompNote" hidden></p>
+      <div class="chartwrap" id="chartwrap"><svg id="chart" role="img"></svg><div class="tip" id="tip" hidden></div></div>
+      <p class="rangeline"><span id="hRangeLab"></span>: <b id="hRange"></b></p>
+      <details><summary data-i18n="showTable"></summary><div class="scroll"><table id="histTable"></table></div></details>
     </section>
 
     <section class="block">
@@ -210,17 +245,6 @@ footer a{color:inherit}
         <div class="ctl"><label for="rD"><span data-i18n="cPayout"></span><output id="oD"></output></label><input id="rD" type="range" min="0" max="100" step="1"><div class="note" data-i18n="cPayoutNote"></div></div>
       </div>
       <label class="check" id="sbcWrap"><input type="checkbox" id="cSbc"><span><span data-i18n="sbc"></span><small id="sbcNote"></small></span></label>
-    </section>
-
-    <section class="block" id="histBlock">
-      <h3 data-i18n="histH"></h3>
-      <p class="hint" id="histP"></p>
-      <dl class="record">
-        <div class="fact"><dt id="hCagrLab"></dt><dd id="hCagr"></dd></div>
-        <div class="fact"><dt data-i18n="hRange"></dt><dd id="hRange"></dd></div>
-      </dl>
-      <div class="chartwrap" id="chartwrap"><svg id="chart" role="img"></svg><div class="tip" id="tip" hidden></div></div>
-      <details><summary data-i18n="showTable"></summary><div class="scroll"><table id="histTable"></table></div></details>
     </section>
 
     <section class="block">
@@ -304,37 +328,61 @@ en: {
   apiDown: "Live lookup isn't reachable right now. Enter the numbers yourself, or open the Constellation Software example.",
   openExample: "Open the example",
   notFound: "No data found for {s}. Check the ticker, including the exchange suffix (for example .TO or .OL).",
-  price: "Share price", fcfps: "Free cash flow per share", multiple: "Price to free cash flow", yield: "Free cash flow yield",
+  price: "Share price",
+  k1: "1 · What you pay today", k2: "2 · What the price assumes", k3: "3 · Has it grown like that?",
+  basisH: "Measure", b_fcf: "Free cash flow", b_eps: "Earnings", b_fcfa2s: "FCFA2S",
+  bh_fcf: "Cash from operations minus capital spending. Acquisitions are not deducted.",
+  bh_eps: "Diluted earnings per share, after tax.",
+  bh_fcfa2s: "Free cash flow available to shareholders: the company's own measure of the cash left for owners. It deducts interest, leases, capital spending and the share that belongs to minority holders, before any acquisitions.",
+  m_fcf: "free cash flow", m_eps: "earnings", m_fcfa2s: "FCFA2S",
+  mps_fcf: "free cash flow per share", mps_eps: "earnings per share", mps_fcfa2s: "FCFA2S per share",
+  lbl_f0_fcf: "Free cash flow per share", lbl_f0_eps: "Earnings per share", lbl_f0_fcfa2s: "FCFA2S per share",
+  lbl_mult_fcf: "Price to free cash flow", lbl_mult_eps: "Price to earnings", lbl_mult_fcfa2s: "Price to FCFA2S",
+  lbl_yield_fcf: "Free cash flow yield", lbl_yield_eps: "Earnings yield", lbl_yield_fcfa2s: "FCFA2S yield",
+  payLead: "At {price} a share you pay {mult} {meas}. Put the other way, the business produces {yld} of the price each year in {meas}, before any growth.",
+  acqNoteAcq: "{name} is a serial acquirer. Reported free cash flow includes cash that belongs to minority holders and is counted before acquisitions, so it overstates what an owner can take out. Switch to FCFA2S.",
+  acqNoteOn: "FCFA2S is {name}'s own non-IFRS measure, taken from its annual results for {a} to {b}. Per share uses the weighted average shares the company reports. The latest figure is for {b}; type your own number in the box to use the last twelve months.",
+  acqNoteNoData: "This looks like a serial acquirer. Free cash flow is counted before spending on acquisitions, so growth bought with that cash is inside the answer. Consider the earnings measure, or type your own figure for cash flow available to shareholders.",
+  fyReported: "fiscal year {y}, as the company reports it",
+  cmpPriced: "Priced in, per year",
+  vLess: "The price asks for less growth than the company has delivered. If the past repeats, you beat your required return.",
+  vSame: "The price asks for about the growth the company has delivered. If the past repeats, you earn your required return.",
+  vMore: "The price asks for more growth than the company has delivered. The future has to beat the past.",
+  vNone: "There isn't enough history to compare with.",
+  compNote: "Per-share figures before {y} aren't comparable because the share count changed a lot, so the growth rate starts in {y}.",
+  needAcq: "The company reinvests nearly all of this cash in new businesses. For {g} growth, every {in} spent on acquisitions has to add about {out} to {meas} every year after. That is a {roi} return on the price paid.",
+  roiHighAcq: "Few acquirers earn that on new deals for long, so part of the growth would have to come from the businesses they already own.",
+  tTot_fcf: "Free cash flow", tTot_fcfa2s: "FCFA2S",
   priceAsOf: "as of {d}", edited: "edited", ttm: "last 12 months to {d}", lastFy: "fiscal year to {d}", yourNumber: "your own figure in {cur}, for example owner earnings",
   converted: "{fin} converted to {cur} at {fx}",
   lead: "{price} a share already assumes",
   perYear: "a year",
-  tail: "growth in free cash flow per share for {n} years, if you want {r} a year and the stock trades at {m} free cash flow in {y}.",
+  tail: "growth in {meas} for {n} years, if you want {r} a year and the stock trades at {m} {mn} in {y}.",
   needReinvest: "The company keeps about {k} of its cash flow and pays out the rest. For {g} growth to come from what it keeps, every {in} it reinvests has to add about {out} to cash flow every year after. That's a {roi} return on new investment.",
   roiHigh: "Few businesses earn that for long, so part of the growth would have to come from things that need little new capital, such as higher prices or better margins.",
   needAll: "All cash flow is paid out, so the growth has to come from pricing and volume alone.",
   split: "How the {r} adds up: growth {g}, multiple going from {now} to {then} {m}, dividends {d}.",
-  negF: "Free cash flow per share is zero or negative, so the price can't be explained by current cash flow. Enter a normalised figure for free cash flow per share to continue.",
-  negG: "The price assumes cash flow per share shrinks. That is {g} a year for {n} years.",
+  negF: "{meas} is zero or negative, so the price can't be explained by the current figure. Enter a normalised figure to continue.",
+  negG: "The price assumes {meas} shrinks. That is {g} a year for {n} years.",
   assumeH: "Your assumptions", assumeP: "Three numbers drive the answer. Move them and everything below updates.",
-  cReturn: "Return you require", cMult: "Price to free cash flow in {y}", cYears: "Years", cPayout: "Share of cash flow paid as dividends",
+  cReturn: "Return you require", cMult: "Price to {mn} in {y}", cYears: "Years", cPayout: "Share of cash flow paid as dividends",
   cPayoutNote: "Buybacks count as growth per share, not as payout.",
   mNote: "Today {now}. Range since {from}: {lo} to {hi}.", mNoteShort: "Today {now}.",
   sbc: "Subtract stock-based compensation", sbcNote: "{v} over the last 12 months, {p} of free cash flow.",
-  histH: "Track record", histP: "Free cash flow per share by fiscal year, in {cur}.",
-  hCagr: "Growth per year, {a} to {b}", hCagrNone: "Growth per year", hRange: "Price to free cash flow range", na: "n/a",
-  showTable: "Show the numbers", tYear: "Fiscal year", tFcf: "Free cash flow", tShares: "Shares", tPs: "Per share", tPx: "Year-end price", tMult: "P/FCF",
+  histH: "Track record", histP: "{lbl} by fiscal year, in {cur}.",
+  hCagr: "Growth per year, {a} to {b}", hCagrNone: "Growth per year", hRange: "Price to {mn} range", na: "n/a",
+  showTable: "Show the numbers", tYear: "Fiscal year", tFcf: "Free cash flow", tShares: "Shares", tPs: "Per share", tPx: "Year-end price", tMult: "Price / figure",
   scenH: "Scenarios", scenP: "What you earn per year from today's price if growth and the ending multiple turn out differently. Edit any number.",
   sGrowth: "Growth", sMult: "Multiple", sRet: "Return a year", sPrice: "Price in {y}",
   bear: "Bear", base: "Base", bull: "Bull", pricedIn: "Priced in", history: "History",
   copySum: "Copy summary", copyLink: "Copy link", copied: "Copied",
   howH: "How it works",
-  howP: "The value of a share today is the dividends you collect plus the price you can sell at later, discounted at the return you require. The tool sets that value equal to today's price and solves for the growth in free cash flow per share that makes it true. Free cash flow is cash from operations minus capital expenditure. Acquisition spending is not deducted, so for serial acquirers the implied growth includes growth bought with that cash.",
+  howP: "The value of a share today is the dividends you collect plus the price you can sell at later, discounted at the return you require. The tool sets that value equal to today's price and solves for the growth per share that makes it true. Free cash flow is cash from operations minus capital expenditure. Acquisition spending is not deducted, so for a serial acquirer it includes growth bought with that cash and cash that belongs to minority holders. For those companies use FCFA2S, the company's own measure of the cash left for shareholders.",
   foot1: "Prices and financials: Yahoo Finance. Older US history: SEC EDGAR filings. Data can be late or wrong, so check the numbers against the company's reports.",
   foot2: "This is a calculator, not investment advice.",
-  sumA: "${sym} reverse DCF. At {price} the stock trades at {mult} free cash flow, a {yld} yield.",
-  sumB: "Priced in: if you want {r} a year and assume {m} in {y}, the price implies {g} growth in free cash flow per share for {n} years.",
-  sumC: "Track record: free cash flow per share grew {h} a year from {a} to {b}.",
+  sumA: "${sym} reverse DCF. At {price} the stock trades at {mult} {meas}, a {yld} yield.",
+  sumB: "Priced in: if you want {r} a year and assume {m} {mn} in {y}, the price implies {g} growth in {mps} for {n} years.",
+  sumC: "Track record: {mps} grew {h} a year from {a} to {b}.",
   sumD: "Scenarios: bear, {bg} growth and {bm}: {br} a year. Base, {sg} and {sm}: {sr}. Bull, {ug} and {um}: {ur}.",
   sumE: "Price in {y}: bear {bp}, priced in {pp}, base {sp}, bull {up}, against {price} today.",
   wFx: "Exchange rate unavailable. Free cash flow per share is shown in {fin}; adjust it to {cur} yourself.",
@@ -352,37 +400,61 @@ no: {
   apiDown: "Oppslaget er ikke tilgjengelig akkurat nå. Legg inn tallene selv, eller åpne eksempelet med Constellation Software.",
   openExample: "Åpne eksempelet",
   notFound: "Fant ingen data for {s}. Sjekk tickeren, inkludert børssuffiks (for eksempel .TO eller .OL).",
-  price: "Aksjekurs", fcfps: "Fri kontantstrøm per aksje", multiple: "Kurs / fri kontantstrøm", yield: "Kontantstrømavkastning",
+  price: "Aksjekurs",
+  k1: "1 · Hva du betaler i dag", k2: "2 · Hva kursen forutsetter", k3: "3 · Har den vokst slik?",
+  basisH: "Mål", b_fcf: "Fri kontantstrøm", b_eps: "Resultat", b_fcfa2s: "FCFA2S",
+  bh_fcf: "Kontantstrøm fra drift minus investeringer. Oppkjøp trekkes ikke fra.",
+  bh_eps: "Utvannet resultat per aksje etter skatt.",
+  bh_fcfa2s: "Fri kontantstrøm til aksjonærene: selskapets eget mål på kontantene som er igjen til eierne. Det trekker fra renter, leie, investeringer og den delen som tilhører minoritetseiere, før oppkjøp.",
+  m_fcf: "fri kontantstrøm", m_eps: "resultat", m_fcfa2s: "FCFA2S",
+  mps_fcf: "fri kontantstrøm per aksje", mps_eps: "resultat per aksje", mps_fcfa2s: "FCFA2S per aksje",
+  lbl_f0_fcf: "Fri kontantstrøm per aksje", lbl_f0_eps: "Resultat per aksje", lbl_f0_fcfa2s: "FCFA2S per aksje",
+  lbl_mult_fcf: "Kurs / fri kontantstrøm", lbl_mult_eps: "Kurs / resultat", lbl_mult_fcfa2s: "Kurs / FCFA2S",
+  lbl_yield_fcf: "Kontantstrømavkastning", lbl_yield_eps: "Resultatavkastning", lbl_yield_fcfa2s: "FCFA2S-avkastning",
+  payLead: "Til {price} per aksje betaler du {mult} {meas}. Sagt motsatt skaper selskapet {yld} av kursen hvert år i {meas}, før noen vekst.",
+  acqNoteAcq: "{name} er en serieoppkjøper. Rapportert fri kontantstrøm inkluderer kontanter som tilhører minoritetseiere og regnes før oppkjøp, så den overdriver hva en eier kan ta ut. Bytt til FCFA2S.",
+  acqNoteOn: "FCFA2S er {name} sitt eget mål (ikke IFRS), hentet fra årsresultatene for {a} til {b}. Per aksje brukes vektet snitt av aksjer slik selskapet selv rapporterer. Siste tall gjelder {b}; skriv inn eget tall i feltet for å bruke siste 12 måneder.",
+  acqNoteNoData: "Dette ser ut som en serieoppkjøper. Fri kontantstrøm regnes før oppkjøp, så vekst som er kjøpt med de pengene ligger i svaret. Vurder målet resultat, eller skriv inn ditt eget tall for kontantstrøm til aksjonærene.",
+  fyReported: "regnskapsår {y}, slik selskapet rapporterer det",
+  cmpPriced: "Priset inn, per år",
+  vLess: "Kursen krever mindre vekst enn selskapet har levert. Gjentar fortiden seg, slår du avkastningskravet.",
+  vSame: "Kursen krever omtrent den veksten selskapet har levert. Gjentar fortiden seg, får du avkastningskravet.",
+  vMore: "Kursen krever mer vekst enn selskapet har levert. Fremtiden må bli bedre enn fortiden.",
+  vNone: "Det er ikke nok historikk å sammenligne med.",
+  compNote: "Tall per aksje før {y} er ikke sammenlignbare fordi antall aksjer endret seg mye, så veksttakten starter i {y}.",
+  needAcq: "Selskapet reinvesterer nesten alt i nye virksomheter. For {g} vekst må hver {in} brukt på oppkjøp gi rundt {out} mer i {meas} hvert år etterpå. Det er {roi} avkastning på kjøpesummen.",
+  roiHighAcq: "Få oppkjøpere klarer det på nye kjøp over tid, så noe av veksten må komme fra virksomhetene de allerede eier.",
+  tTot_fcf: "Fri kontantstrøm", tTot_fcfa2s: "FCFA2S",
   priceAsOf: "per {d}", edited: "endret", ttm: "siste 12 måneder til {d}", lastFy: "regnskapsår til {d}", yourNumber: "ditt eget tall i {cur}, for eksempel eierinntjening",
   converted: "{fin} omregnet til {cur} med kurs {fx}",
   lead: "{price} per aksje forutsetter allerede",
   perYear: "per år",
-  tail: "vekst i fri kontantstrøm per aksje i {n} år, hvis du krever {r} per år og aksjen handles til {m} fri kontantstrøm i {y}.",
+  tail: "vekst i {meas} i {n} år, hvis du krever {r} per år og aksjen handles til {m} {mn} i {y}.",
   needReinvest: "Selskapet beholder rundt {k} av kontantstrømmen og deler ut resten. Skal veksten på {g} komme fra det som beholdes, må hver {in} som reinvesteres, gi rundt {out} mer i kontantstrøm hvert år etterpå. Det er {roi} avkastning på ny kapital.",
   roiHigh: "Få selskaper klarer det over tid, så noe av veksten må komme fra ting som krever lite ny kapital, som høyere priser eller bedre marginer.",
   needAll: "Hele kontantstrømmen deles ut, så veksten må komme fra pris og volum alene.",
   split: "Slik blir det {r}: vekst {g}, multippel fra {now} til {then} {m}, utbytte {d}.",
-  negF: "Fri kontantstrøm per aksje er null eller negativ, så kursen kan ikke forklares med dagens kontantstrøm. Legg inn et normalisert tall for fri kontantstrøm per aksje for å gå videre.",
-  negG: "Kursen forutsetter at kontantstrømmen per aksje krymper, med {g} per år i {n} år.",
+  negF: "{meas} er null eller negativ, så kursen kan ikke forklares med dagens tall. Legg inn et normalisert tall for å gå videre.",
+  negG: "Kursen forutsetter at {meas} krymper, med {g} per år i {n} år.",
   assumeH: "Dine forutsetninger", assumeP: "Tre tall styrer svaret. Flytt på dem, så oppdateres alt under.",
-  cReturn: "Avkastningskrav", cMult: "Kurs / fri kontantstrøm i {y}", cYears: "Antall år", cPayout: "Andel av kontantstrømmen betalt som utbytte",
+  cReturn: "Avkastningskrav", cMult: "Kurs / {mn} i {y}", cYears: "Antall år", cPayout: "Andel av kontantstrømmen betalt som utbytte",
   cPayoutNote: "Tilbakekjøp teller som vekst per aksje, ikke som utdeling.",
   mNote: "I dag {now}. Intervall siden {from}: {lo} til {hi}.", mNoteShort: "I dag {now}.",
   sbc: "Trekk fra aksjebasert avlønning", sbcNote: "{v} siste 12 måneder, {p} av fri kontantstrøm.",
-  histH: "Historikk", histP: "Fri kontantstrøm per aksje per regnskapsår, i {cur}.",
-  hCagr: "Årlig vekst, {a} til {b}", hCagrNone: "Årlig vekst", hRange: "Intervall for kurs / fri kontantstrøm", na: "i.t.",
-  showTable: "Vis tallene", tYear: "Regnskapsår", tFcf: "Fri kontantstrøm", tShares: "Aksjer", tPs: "Per aksje", tPx: "Kurs ved årsslutt", tMult: "P/FCF",
+  histH: "Historikk", histP: "{lbl} per regnskapsår, i {cur}.",
+  hCagr: "Årlig vekst, {a} til {b}", hCagrNone: "Årlig vekst", hRange: "Intervall for kurs / {mn}", na: "i.t.",
+  showTable: "Vis tallene", tYear: "Regnskapsår", tFcf: "Fri kontantstrøm", tShares: "Aksjer", tPs: "Per aksje", tPx: "Kurs ved årsslutt", tMult: "Kurs / tall",
   scenH: "Scenarier", scenP: "Årlig avkastning fra dagens kurs hvis veksten og sluttmultippelen blir annerledes. Alle tall kan endres.",
   sGrowth: "Vekst", sMult: "Multippel", sRet: "Avkastning per år", sPrice: "Kurs i {y}",
   bear: "Svakt", base: "Basis", bull: "Sterkt", pricedIn: "Priset inn", history: "Historikk",
   copySum: "Kopier sammendrag", copyLink: "Kopier lenke", copied: "Kopiert",
   howH: "Slik virker det",
-  howP: "Verdien av en aksje i dag er utbyttene du mottar pluss prisen du kan selge for senere, diskontert med avkastningskravet ditt. Verktøyet setter den verdien lik dagens kurs og løser for veksten i fri kontantstrøm per aksje som får regnestykket til å gå opp. Fri kontantstrøm er kontantstrøm fra drift minus investeringer i varige driftsmidler. Oppkjøp trekkes ikke fra, så for serieoppkjøpere inkluderer den implisitte veksten også vekst som er kjøpt med de pengene.",
+  howP: "Verdien av en aksje i dag er utbyttene du mottar pluss prisen du kan selge for senere, diskontert med avkastningskravet ditt. Verktøyet setter den verdien lik dagens kurs og løser for veksten per aksje som får regnestykket til å gå opp. Fri kontantstrøm er kontantstrøm fra drift minus investeringer i varige driftsmidler. Oppkjøp trekkes ikke fra, så for en serieoppkjøper inkluderer den vekst kjøpt med de pengene og kontanter som tilhører minoritetseiere. For slike selskaper bruker du FCFA2S, selskapets eget mål på kontantene som er igjen til aksjonærene.",
   foot1: "Kurser og regnskapstall: Yahoo Finance. Eldre amerikansk historikk: SEC EDGAR. Data kan være forsinket eller feil, så sjekk tallene mot selskapets rapporter.",
   foot2: "Dette er en kalkulator, ikke investeringsrådgivning.",
-  sumA: "${sym} reversert DCF. På {price} handles aksjen til {mult} fri kontantstrøm, en avkastning på {yld}.",
-  sumB: "Priset inn: krever du {r} per år og antar {m} i {y}, forutsetter kursen {g} vekst i fri kontantstrøm per aksje i {n} år.",
-  sumC: "Historikk: fri kontantstrøm per aksje vokste {h} per år fra {a} til {b}.",
+  sumA: "${sym} reversert DCF. På {price} handles aksjen til {mult} {meas}, en avkastning på {yld}.",
+  sumB: "Priset inn: krever du {r} per år og antar {m} {mn} i {y}, forutsetter kursen {g} vekst i {mps} i {n} år.",
+  sumC: "Historikk: {mps} vokste {h} per år fra {a} til {b}.",
   sumD: "Scenarier: svakt, {bg} vekst og {bm}: {br} per år. Basis, {sg} og {sm}: {sr}. Sterkt, {ug} og {um}: {ur}.",
   sumE: "Kurs i {y}: svakt {bp}, priset inn {pp}, basis {sp}, sterkt {up}, mot {price} i dag.",
   wFx: "Valutakurs er ikke tilgjengelig. Fri kontantstrøm per aksje vises i {fin}; juster den til {cur} selv.",
@@ -402,7 +474,7 @@ const EXAMPLE = {
 };
 
 const $ = (id) => document.getElementById(id);
-const S = { lang: "en", data: null, example: null, price: null, f0: null, f0Manual: false, priceManual: false,
+const S = { lang: "en", data: null, example: null, basis: "fcf", price: null, f0: null, f0Manual: false, priceManual: false,
   r: 9, m: 20, n: 10, d: 0, sbc: false, scen: { bear: {}, base: {}, bull: {} }, cur: "USD", apiDown: false };
 
 try { S.lang = localStorage.getItem("rdcf-lang") || (/^(nb|nn|no)/i.test(navigator.language) ? "no" : "en"); } catch (e) {}
@@ -436,18 +508,66 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const dateFmt = (iso) => { try { return new Date(iso).toLocaleDateString(loc(), { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return iso; } };
 const endYear = () => new Date().getFullYear() + S.n;
 
+// ---- measure: free cash flow, earnings, or FCFA2S ---------------------------
+// FCFA2S (free cash flow available to shareholders) comes from lib/acquirers.js,
+// not from Yahoo, and is only offered where the reporting currency lines up.
+function acqFx() {
+  const d = S.data, a = d && d.fcfa2s;
+  if (!a) return null;
+  return a.currency === d.finCurrency ? d.fx : a.currency === d.currency ? 1 : null;
+}
+function monthlyAt(ds) {
+  let v = null;
+  for (const p of S.data.monthly) { if (p[0] <= ds) v = p; else break; }
+  return v;
+}
+function acqRows() {
+  const d = S.data;
+  if (!d || !d.fcfa2s || acqFx() == null) return null;
+  const same = d.fcfa2s.currency === d.currency;
+  return d.fcfa2s.rows.map((r) => { const m = monthlyAt(r.date); return { ...r, price: m ? m[1] : null, fx: same ? 1 : (m && m[2]) || d.fx }; });
+}
+function availableBases() {
+  const d = S.data, out = ["fcf"];
+  if (!d) return out;
+  if (d.annual.some((r) => r.eps != null) || (d.ttm && d.ttm.eps != null)) out.push("eps");
+  if (acqRows()) out.push("fcfa2s");
+  return out;
+}
+const finCur = () => (S.basis === "fcfa2s" && S.data && S.data.fcfa2s ? S.data.fcfa2s.currency : S.data ? S.data.finCurrency : S.cur);
+
 // ---- derived history -------------------------------------------------------
-function perShare(row) { return (row.fcf - (S.sbc && row.sbc ? row.sbc : 0)) / row.shares; }
+function perShare(row) {
+  if (S.basis === "eps") return row.eps != null ? row.eps : null;
+  if (S.basis === "fcfa2s") return row.fcfa2s != null ? row.fcfa2s / row.shares : null;
+  return (row.fcf - (S.sbc && row.sbc ? row.sbc : 0)) / row.shares;
+}
+function payoutPct() {
+  const d = S.data, t0 = d && d.ttm;
+  if (!t0 || !t0.dividends) return 0;
+  let total = null;
+  if (S.basis === "fcf") total = t0.fcf;
+  else if (S.basis === "eps") total = t0.eps != null ? t0.eps * t0.shares : null;
+  else { const r = acqRows(); total = r && r.length ? r[r.length - 1].fcfa2s : null; }
+  return total > 0 ? clamp(Math.round((t0.dividends / total) * 100), 0, 100) : 0;
+}
 function derive() {
   const d = S.data, out = { rows: [], hist: null, range: null, ttmPs: null };
   if (S.example) { out.hist = S.example.hist; return out; }
   if (!d) return out;
-  out.rows = d.annual.map((r) => {
-    const ps = perShare(r);
-    return { ...r, ps, mult: ps > 0 && r.price ? r.price / (ps * r.fx) : null };
-  });
-  if (d.ttm) out.ttmPs = perShare(d.ttm) * d.fx;
-  const rows = out.rows;
+  const acq = S.basis === "fcfa2s" ? acqRows() : null;
+  out.rows = (acq || d.annual)
+    .map((r) => ({ ...r, ps: perShare(r) }))
+    .filter((r) => r.ps != null && isFinite(r.ps))
+    .map((r) => ({ ...r, mult: r.ps > 0 && r.price ? r.price / (r.ps * r.fx) : null }));
+  const last = out.rows[out.rows.length - 1];
+  if (acq) out.ttmPs = last ? last.ps * acqFx() : null;
+  else {
+    const v = d.ttm ? perShare(d.ttm) : null;
+    out.ttmPs = v != null && isFinite(v) ? v * d.fx : S.basis === "eps" && last ? last.ps * d.fx : null;
+  }
+  const cf = acq ? d.fcfa2s.comparableFrom : null;
+  const rows = out.rows.filter((r) => !cf || r.year >= cf);
   if (rows.length >= 3) {
     const b = rows[rows.length - 1];
     const a = rows.find((r) => r.ps > 0);
@@ -458,21 +578,23 @@ function derive() {
     }
   }
   let lo = null, hi = null, i = 0;
+  const all = out.rows;
   for (const [ds, close, fx] of d.monthly) {
-    while (i + 1 < rows.length && rows[i + 1].date <= ds) i++;
-    if (!rows[i] || rows[i].date > ds || !(rows[i].ps > 0)) continue;
-    const m = close / (rows[i].ps * fx);
+    while (i + 1 < all.length && all[i + 1].date <= ds) i++;
+    if (!all[i] || all[i].date > ds || !(all[i].ps > 0)) continue;
+    const m = close / (all[i].ps * fx);
     if (!(m > 0) || m > 150) continue;
     if (lo == null || m < lo) lo = m;
     if (hi == null || m > hi) hi = m;
   }
-  if (lo != null && rows.length) out.range = { lo, hi, from: rows[0].year };
+  if (lo != null && all.length) out.range = { lo, hi, from: all[0].year };
   return out;
 }
 
 // ---- loading ---------------------------------------------------------------
 let seq = 0;
 let PENDING_F = null; // own figure from a shared link, applied once data loads
+let PENDING_B = null; // measure from a shared link
 async function api(path) {
   const res = await fetch(path, { headers: { Accept: "application/json" } });
   const ct = res.headers.get("content-type") || "";
@@ -522,23 +644,37 @@ function setDefaults(multNow, hist) {
     bear: { g: Math.round(h * 0.35), m: Math.round(clamp(mm * 0.7, 6, 25)) },
   };
 }
+// Re-derive the figure, payout and scenarios for the chosen measure.
+function applyBasis() {
+  const dv = derive();
+  S.f0 = dv.ttmPs;
+  S.d = payoutPct();
+  setDefaults(S.f0 > 0 ? S.price / S.f0 : null, dv.hist);
+  return dv;
+}
 function setData(data) {
   S.data = data; S.example = null; S.cur = data.currency; S.sbc = false;
   S.f0Manual = false; S.priceManual = false;
   S.price = data.price;
-  const dv = derive();
-  S.f0 = dv.ttmPs;
-  const t0 = data.ttm;
-  S.d = t0 && t0.dividends && t0.fcf > 0 ? clamp(Math.round((t0.dividends / t0.fcf) * 100), 0, 100) : 0;
-  setDefaults(S.f0 > 0 ? S.price / S.f0 : null, dv.hist);
+  S.basis = "fcf";
+  const av = availableBases();
+  // Serial acquirers open on FCFA2S, because reported free cash flow misleads there.
+  S.basis = PENDING_B && av.includes(PENDING_B) ? PENDING_B : av.includes("fcfa2s") ? "fcfa2s" : "fcf";
+  PENDING_B = null;
+  const dv = applyBasis();
   syncInputs(); show();
   if (PENDING_F > 0) { S.f0 = PENDING_F; S.f0Manual = true; PENDING_F = null; setDefaults(S.price / S.f0, dv.hist); syncInputs(); render(); }
+  try { history.replaceState(null, "", shareUrl().replace(location.origin + location.pathname, "")); } catch (e) {}
+}
+function setBasis(b) {
+  S.basis = b; S.sbc = false; S.f0Manual = false;
+  applyBasis(); syncInputs(); render();
   try { history.replaceState(null, "", shareUrl().replace(location.origin + location.pathname, "")); } catch (e) {}
 }
 function loadExample() {
   seq++;
   const e = EXAMPLE;
-  S.data = null; S.example = e; S.cur = e.currency; S.sbc = false; S.f0Manual = true; S.priceManual = true;
+  S.data = null; S.example = e; S.basis = "fcfa2s"; S.cur = e.currency; S.sbc = false; S.f0Manual = true; S.priceManual = true;
   S.price = e.price; S.f0 = e.f0; S.r = e.r; S.m = e.m; S.n = e.n; S.d = e.d;
   S.scen = JSON.parse(JSON.stringify(e.scen));
   $("notice").hidden = true; $("status").textContent = "";
@@ -546,7 +682,7 @@ function loadExample() {
 }
 function loadManual() {
   seq++;
-  S.data = null; S.example = null; S.sbc = false; S.f0Manual = true; S.priceManual = true;
+  S.data = null; S.example = null; S.basis = "fcf"; S.sbc = false; S.f0Manual = true; S.priceManual = true;
   S.price = 100; S.f0 = 5; S.d = 0; S.cur = S.cur || "USD";
   setDefaults(20, null);
   $("notice").hidden = true; $("status").textContent = "";
@@ -580,12 +716,19 @@ function render() {
   $("q").placeholder = t("ph");
   if (S.apiDown && !$("notice").hidden) showApiDown();
   if ($("result").hidden) return;
+  const meas = t("m_" + S.basis), mps = t("mps_" + S.basis), lbl = t("lbl_f0_" + S.basis);
+  $("lblF0").textContent = lbl; $("lblMult").textContent = t("lbl_mult_" + S.basis); $("lblYield").textContent = t("lbl_yield_" + S.basis);
+  drawBasis();
 
   $("cName").textContent = d ? d.name : ex ? ex.name : t("manualName");
   $("cSub").textContent = d ? [d.symbol, d.exchange, d.currency].filter(Boolean).join(", ") : ex ? [ex.symbol, ex.exchange, ex.currency].join(", ") + ". " + t(ex.note) : "";
   $("priceNote").textContent = S.priceManual && d ? t("edited") : d && d.priceTime ? t("priceAsOf", { d: dateFmt(d.priceTime) }) : S.cur;
   let f0n = t("yourNumber", { cur: S.cur });
-  if (d && d.ttm && !S.f0Manual) {
+  if (d && S.basis === "fcfa2s" && !S.f0Manual) {
+    const ar = acqRows(), cur = d.fcfa2s.currency;
+    f0n = t("fyReported", { y: ar[ar.length - 1].year });
+    if (cur !== d.currency) f0n += ". " + t("converted", { fin: cur, cur: d.currency, fx: num(d.fx, 3) });
+  } else if (d && d.ttm && !S.f0Manual && !(S.basis === "eps" && d.ttm.eps == null)) {
     f0n = t(d.ttm.isAnnual ? "lastFy" : "ttm", { d: dateFmt(d.ttm.asOf) });
     if (d.finCurrency !== d.currency && !d.warnings.includes("fx_unavailable")) f0n += ". " + t("converted", { fin: d.finCurrency, cur: d.currency, fx: num(d.fx, 3) });
   }
@@ -603,13 +746,15 @@ function render() {
   const multNow = P > 0 && F > 0 ? P / F : null;
   $("fMult").textContent = mx(multNow, multNow && multNow < 20 ? 1 : 0);
   $("fYield").textContent = multNow ? pct(1 / multNow, 1) : t("na");
+  $("payLead").textContent = multNow ? t("payLead", { price: money(P), mult: mx(multNow, multNow < 20 ? 1 : 0), yld: pct(1 / multNow, 1), meas }) : "";
+  drawAcqNote();
 
   // answer
   const g = impliedGrowth(P, F, r, S.m, S.n, pay);
   $("aLead").textContent = t("lead", { price: money(P) });
   if (g == null) {
     $("aBig").textContent = "";
-    $("aTail").textContent = t("negF");
+    $("aTail").textContent = t("negF", { meas: mps.charAt(0).toUpperCase() + mps.slice(1) });
     $("aNeed").textContent = "";
     $("aSplit").textContent = "";
   } else {
@@ -617,24 +762,28 @@ function render() {
     $("aBig").append(pct(g, 1));
     const sm = document.createElement("small"); sm.textContent = t("perYear"); $("aBig").append(sm);
     $("aTail").textContent = g < 0
-      ? t("negG", { g: pct(g, 1), n: S.n })
-      : t("tail", { n: S.n, r: pct(r, r * 100 % 1 ? 1 : 0), m: mx(S.m), y });
+      ? t("negG", { g: pct(g, 1), n: S.n, meas: mps })
+      : t("tail", { n: S.n, r: pct(r, r * 100 % 1 ? 1 : 0), m: mx(S.m), y, meas: mps, mn: meas });
     // Parts are stated so that they sum to the required return.
     const priceOnly = multNow ? (1 + g) * Math.pow(S.m / multNow, 1 / S.n) - 1 : g;
     const mEff = priceOnly - g;
     const dEff = r - priceOnly;
     const sg = (v) => (v < -0.0005 ? "\u2212" : "+") + pct(Math.abs(v), 1);
     $("aSplit").textContent = t("split", { r: pct(r, 1), g: pct(g, 1), m: sg(mEff), now: mx(multNow, 1), then: mx(S.m), d: sg(dEff) });
-    $("aNeed").textContent = g <= 0 ? "" : pay >= 1 ? t("needAll") : t("needReinvest", { k: pct(1 - pay), g: pct(g, 1), in: money0(100), out: money0(100 * g / (1 - pay)), roi: pct(g / (1 - pay), 0) }) + (g / (1 - pay) > 0.3 ? " " + t("roiHigh") : "");
+    const acqLike = S.basis === "fcfa2s" || !!(d && d.serial);
+    const roi = g / (1 - pay);
+    $("aNeed").textContent = g <= 0 ? "" : pay >= 1 ? t("needAll")
+      : acqLike ? t("needAcq", { g: pct(g, 1), in: money0(100), out: money0(100 * roi), meas, roi: pct(roi, 0) }) + (roi > 0.3 ? " " + t("roiHighAcq") : "")
+      : t("needReinvest", { k: pct(1 - pay), g: pct(g, 1), in: money0(100), out: money0(100 * roi), roi: pct(roi, 0) }) + (roi > 0.3 ? " " + t("roiHigh") : "");
   }
 
   // controls
   $("oR").textContent = pct(r, 1); $("oM").textContent = mx(S.m); $("oN").textContent = S.n; $("oD").textContent = pct(pay);
-  $("cMultLab").textContent = t("cMult", { y });
+  $("cMultLab").textContent = t("cMult", { y, mn: meas });
   $("mNote").textContent = !multNow ? "" : dv.range
     ? t("mNote", { now: mx(multNow), from: dv.range.from, lo: mx(dv.range.lo), hi: mx(dv.range.hi) })
     : t("mNoteShort", { now: mx(multNow) });
-  const hasSbc = !!(d && d.ttm && d.ttm.sbc > 0);
+  const hasSbc = S.basis === "fcf" && !!(d && d.ttm && d.ttm.sbc > 0);
   $("sbcWrap").hidden = !hasSbc;
   if (hasSbc) $("sbcNote").textContent = t("sbcNote", { v: big(d.ttm.sbc, d.finCurrency), p: d.ttm.fcf > 0 ? pct(d.ttm.sbc / d.ttm.fcf) : t("na") });
 
@@ -642,12 +791,19 @@ function render() {
   const showHist = dv.rows.length > 0 || !!dv.hist;
   $("histBlock").hidden = !showHist;
   if (showHist) {
-    $("histP").textContent = dv.rows.length ? t("histP", { cur: d.finCurrency }) : "";
+    $("histP").textContent = dv.rows.length ? t("histP", { cur: finCur(), lbl }) : "";
+    $("hPriced").textContent = g == null ? t("na") : pct(g, 1);
+    let vk = "vNone";
+    if (dv.hist && g != null) { const diff = g - dv.hist.cagr; vk = Math.abs(diff) < 0.02 ? "vSame" : diff < 0 ? "vLess" : "vMore"; }
+    $("hVerdict").textContent = t(vk);
+    const cfy = S.basis === "fcfa2s" && d && d.fcfa2s ? d.fcfa2s.comparableFrom : null;
+    $("hCompNote").hidden = !cfy; if (cfy) $("hCompNote").textContent = t("compNote", { y: cfy });
     $("hCagrLab").textContent = dv.hist ? t("hCagr", { a: dv.hist.from, b: dv.hist.to }) : t("hCagrNone");
     $("hCagr").textContent = dv.hist ? pct(dv.hist.cagr, 1) : t("na");
+    $("hRangeLab").textContent = t("hRange", { mn: meas });
     $("hRange").textContent = dv.range ? mx(dv.range.lo) + " – " + mx(dv.range.hi) : t("na");
     $("chartwrap").hidden = !dv.rows.length;
-    $("histTable").parentElement.parentElement.hidden = !dv.rows.length;
+    $("histTable").closest("details").hidden = !dv.rows.length;
     if (dv.rows.length) { drawChart(dv); drawTable(dv); }
   }
 
@@ -675,13 +831,37 @@ function render() {
   if (SUBSTACK_URL) { fl.innerHTML = ""; const a = document.createElement("a"); a.href = SUBSTACK_URL; a.textContent = "Torghatten Capital"; fl.append(a); }
 }
 
+function drawBasis() {
+  const d = S.data, av = availableBases(), seg = $("seg");
+  $("basisWrap").hidden = !d || av.length < 2;
+  seg.innerHTML = "";
+  av.forEach((b) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = t("b_" + b); btn.setAttribute("aria-pressed", String(S.basis === b));
+    btn.onclick = () => setBasis(b);
+    seg.append(btn);
+  });
+  $("basisHint").textContent = t("bh_" + S.basis);
+}
+function drawAcqNote() {
+  const d = S.data, n = $("acqNote");
+  let msg = "";
+  if (d && d.fcfa2s && acqRows()) {
+    const a = d.fcfa2s;
+    msg = S.basis === "fcfa2s" ? t("acqNoteOn", { name: a.name, a: a.rows[0].year, b: a.rows[a.rows.length - 1].year })
+      : S.basis === "fcf" ? t("acqNoteAcq", { name: a.name }) : "";
+  } else if (d && d.serial) msg = t("acqNoteNoData");
+  n.hidden = !msg; n.textContent = msg;
+}
+
 function buildSummary(g, multNow, hist, res, pp, y) {
   if (g == null) return "";
   const sym = (S.data && S.data.symbol.split(".")[0]) || (S.example && "CSU") || "";
   const sc = S.scen, lines = [];
-  lines.push(t("sumA", { sym, price: money(S.price), mult: mx(multNow), yld: pct(1 / multNow, 1) }).replace(/^\$ /, ""));
-  lines.push(t("sumB", { r: pct(S.r / 100, S.r % 1 ? 1 : 0), m: mx(S.m), y, g: pct(g, 1), n: S.n }));
-  if (hist) lines.push(t("sumC", { h: pct(hist.cagr, 0), a: hist.from, b: hist.to }));
+  const meas = t("m_" + S.basis), mps = t("mps_" + S.basis);
+  lines.push(t("sumA", { sym, price: money(S.price), mult: mx(multNow), yld: pct(1 / multNow, 1), meas }).replace(/^\$ /, ""));
+  lines.push(t("sumB", { r: pct(S.r / 100, S.r % 1 ? 1 : 0), m: mx(S.m), y, g: pct(g, 1), n: S.n, mn: meas, mps }));
+  if (hist) lines.push(t("sumC", { h: pct(hist.cagr, 0), a: hist.from, b: hist.to, mps }));
   lines.push(t("sumD", { bg: pct(sc.bear.g / 100), bm: mx(sc.bear.m), br: pct(res.bear.ret, 0), sg: pct(sc.base.g / 100), sm: mx(sc.base.m), sr: pct(res.base.ret, 0), ug: pct(sc.bull.g / 100), um: mx(sc.bull.m), ur: pct(res.bull.ret, 0) }));
   lines.push(t("sumE", { y, bp: money(res.bear.px), pp: money(pp), sp: money(res.base.px), up: money(res.bull.px), price: money(S.price) }));
   return lines.join("\n\n");
@@ -734,7 +914,10 @@ function drawRuler(g, hist) {
 function drawChart(dv) {
   const svg = $("chart"), wrap = $("chartwrap"), d = S.data;
   const bars = dv.rows.map((r) => ({ label: String(r.year), v: r.ps, ttm: false }));
-  if (d.ttm && !d.ttm.isAnnual) bars.push({ label: S.lang === "no" ? "12 md" : "TTM", v: perShare(d.ttm), ttm: true });
+  if (S.basis !== "fcfa2s" && d.ttm && !d.ttm.isAnnual) {
+    const tv = perShare(d.ttm);
+    if (tv != null && isFinite(tv)) bars.push({ label: S.lang === "no" ? "12 md" : "TTM", v: tv, ttm: true });
+  }
   const W = wrap.clientWidth - 20, H = 200, L = 44, R = 6, T = 10, B = 24;
   const max = Math.max(0, ...bars.map((b) => b.v)), min = Math.min(0, ...bars.map((b) => b.v));
   const span = max - min || 1;
@@ -764,14 +947,14 @@ function drawChart(dv) {
   });
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("height", H);
-  svg.setAttribute("aria-label", t("histP", { cur: d.finCurrency }));
+  svg.setAttribute("aria-label", t("histP", { cur: finCur(), lbl: t("lbl_f0_" + S.basis) }));
   svg.innerHTML = h;
   const tip = $("tip");
   const showTip = (e) => {
     const i = e.target.dataset && e.target.dataset.i;
     if (i == null) { tip.hidden = true; return; }
     const b = bars[i];
-    tip.textContent = b.label + ": " + money(b.v, d.finCurrency);
+    tip.textContent = b.label + ": " + money(b.v, finCur());
     tip.hidden = false;
     const cx = 10 + L + bw * i + bw / 2;
     tip.style.left = clamp(cx, 60, W - 40) + "px";
@@ -780,10 +963,12 @@ function drawChart(dv) {
   svg.onpointermove = showTip; svg.onpointerdown = showTip; svg.onpointerleave = () => (tip.hidden = true);
 }
 function drawTable(dv) {
-  const d = S.data, fc = d.finCurrency;
-  let h = `<thead><tr><th>${t("tYear")}</th><th>${t("tFcf")}</th><th>${t("tShares")}</th><th>${t("tPs")}</th><th>${t("tPx")}</th><th>${t("tMult")}</th></tr></thead><tbody>`;
+  const d = S.data, fc = finCur(), b = S.basis;
+  const tot = (r) => (b === "fcfa2s" ? r.fcfa2s : r.fcf - (S.sbc && r.sbc ? r.sbc : 0));
+  const totH = b === "eps" ? "" : `<th>${t("tTot_" + b)}</th>`;
+  let h = `<thead><tr><th>${t("tYear")}</th>${totH}<th>${t("tShares")}</th><th>${t("tPs")}</th><th>${t("tPx")}</th><th>${t("tMult")}</th></tr></thead><tbody>`;
   for (const r of dv.rows)
-    h += `<tr><td>${r.year}</td><td>${big(r.fcf - (S.sbc && r.sbc ? r.sbc : 0), fc)}</td><td>${num(r.shares / 1e6, 1)}m</td><td>${money(r.ps, fc)}</td><td>${r.price ? money(r.price, d.currency) : t("na")}</td><td>${mx(r.mult)}</td></tr>`;
+    h += `<tr><td>${r.year}</td>${b === "eps" ? "" : `<td>${big(tot(r), fc)}</td>`}<td>${r.shares ? num(r.shares / 1e6, 1) + "m" : t("na")}</td><td>${money(r.ps, fc)}</td><td>${r.price ? money(r.price, d.currency) : t("na")}</td><td>${mx(r.mult)}</td></tr>`;
   $("histTable").innerHTML = h + "</tbody>";
 }
 
@@ -861,6 +1046,7 @@ $("copySum").onclick = () => copy($("copySum"), $("summary").textContent);
 function shareUrl() {
   if (!S.data) return location.origin + location.pathname;
   const q = new URLSearchParams({ t: S.data.symbol });
+  if (S.basis !== "fcf") q.set("b", S.basis);
   if (S.f0Manual && S.f0 > 0) q.set("f", String(+S.f0.toFixed(4)));
   return location.origin + location.pathname + "?" + q.toString();
 }
@@ -871,6 +1057,7 @@ render();
 (function boot() {
   let sym = null;
   try { const f = parse(new URLSearchParams(location.search).get("f") || ""); if (f > 0) PENDING_F = f; } catch (e) {}
+  try { const b = new URLSearchParams(location.search).get("b"); if (b === "eps" || b === "fcfa2s" || b === "fcf") PENDING_B = b; } catch (e) {}
   try { sym = new URLSearchParams(location.search).get("t") || (location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : null); } catch (e) {}
   if (sym && /^[A-Za-z0-9][A-Za-z0-9.\-]{0,14}$/.test(sym)) loadSymbol(sym.toUpperCase());
 })();

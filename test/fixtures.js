@@ -29,6 +29,8 @@ export const routes = {
     series("trailingCashDividendsPaid", "USD", [["2026-09-30", -8.5e7]], "TTM"),
     series("annualDilutedAverageShares", "USD", sh(21.19e6)),
     series("quarterlyOrdinarySharesNumber", "USD", [["2026-09-30", 21.19e6]], "3M"),
+    series("annualDilutedEPS", "USD", [["2022-12-31", 24.18], ["2023-12-31", 14.6], ["2024-12-31", 34.48], ["2025-12-31", 24.15]]),
+    series("trailingDilutedEPS", "USD", [["2026-09-30", 27.3]], "TTM"),
     { meta: { symbol: ["CSU.TO"], type: ["annualCapitalExpenditure"] } },
   ] } },
   // US company with a 4-for-1 split in June 2024; Yahoo history is restated,
