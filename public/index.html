@@ -16,14 +16,90 @@ if (/[?&]t=/.test(location.search)) location.replace("/reverse-dcf" + location.s
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tc.css">
 <style>
-main{max-width:1080px}
-.welcome{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-top:4px}
+main{max-width:1120px}
+.welcome{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between;margin-top:4px}
 .welcome h1{font-size:clamp(32px,5vw,44px);line-height:1.02;letter-spacing:-.02em}
 .welcome h1 em{font-style:italic;color:var(--glow);text-shadow:0 0 28px rgba(var(--glow-rgb),.35)}
-.welcome p{color:var(--muted);font-size:16.5px;max-width:52ch;margin-top:12px}
+.welcome p{color:var(--muted);font-size:16.5px;max-width:56ch;margin-top:10px}
 .welcome .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .welcome .cta .btn{text-decoration:none;display:inline-block}
 .who{font-size:14px;color:var(--muted)}
+
+/* lookup */
+.lookup{margin-top:24px;padding:22px 22px 20px;border:1px solid rgba(var(--glow-rgb),.35);border-radius:20px;
+  background:radial-gradient(90% 140% at 100% 0%,rgba(var(--glow-rgb),.14),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))}
+.lookup h2{font-size:22px;margin:0}
+.lookup .lead{color:var(--muted);font-size:15px;margin-top:4px;max-width:62ch}
+.lookup .search{margin-top:14px}
+.lookup .search input{font-size:18px;padding:16px 18px}
+.lock{margin-top:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:15px}
+.lock a{color:var(--ink)}
+.snap{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:16px;background:rgba(5,10,22,.55)}
+.snaphead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+.snaphead h3{font-size:24px}
+.snaphead .sub{color:var(--muted);font-size:14px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.stat .k{display:block;font:600 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat b{display:block;font-family:var(--display);font-size:clamp(30px,6vw,46px);line-height:1;font-weight:700;color:#fff}
+.stat b.glow{color:#fff;text-shadow:0 0 16px rgba(var(--glow-rgb),.8),0 0 44px rgba(var(--glow-rgb),.4)}
+.stat small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+.snap .verdict{font-family:var(--display);font-size:19px;line-height:1.4;margin-top:16px;max-width:56ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.ok i{background:#7FD6A4;box-shadow:0 0 8px rgba(127,214,164,.7)}
+.pill.warn i{background:#F2C46D;box-shadow:0 0 8px rgba(242,196,109,.7)}
+.next{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.next a{text-decoration:none;font-size:14px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.next a:hover{border-color:var(--glow);box-shadow:0 0 20px rgba(var(--glow-rgb),.25)}
+.next a.main{background:var(--ink);color:#050A16;border-color:var(--ink)}
+.snaperr{margin-top:14px;color:var(--muted);font-size:14.5px}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}
+
+/* watchlist, start here, feed */
+.cols{display:grid;gap:22px;margin-top:26px}
+@media(min-width:980px){.cols{grid-template-columns:1.55fr 1fr;align-items:start}}
+.card{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#0B1428,#070C1A)}
+.card+.card{margin-top:22px}
+.card h2{font-size:19px}
+.card .hint{color:var(--muted);font-size:14px;margin-top:4px}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cardhead small{color:var(--muted);font-size:12.5px}
+.rows{margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) .6fr 1.1fr auto;gap:6px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}
+.row:hover .nm b{color:var(--glow)}
+.row .nm b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm span{color:var(--muted);font-size:12.5px}
+.row .mu{font-family:var(--display);font-weight:600;font-size:17px}
+.row .mu small{display:block;font:400 12px var(--body);color:var(--muted)}
+.row .vd{font-size:13px;color:var(--muted)}
+.row .vd .num{display:block;font-family:var(--display);font-size:15px;color:var(--ink);font-weight:600}
+.badge{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;margin-top:3px}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.badge.less{color:#9BE3BC}.badge.less i{background:#7FD6A4}
+.badge.more{color:#F2C46D}.badge.more i{background:#F2C46D}
+.rm{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px}
+.rm:hover{color:var(--ink);background:var(--surface-2)}
+@media(max-width:620px){.row{grid-template-columns:1fr auto;}.row .mu,.row .vd{grid-column:1}}
+.empty{margin-top:12px;color:var(--muted);font-size:15px}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px}
+.steps li b{display:block;font-weight:600}
+.steps li span{color:var(--muted);font-size:13.5px}
+.steps .n{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:600 12px var(--display);color:var(--muted)}
+.steps li.done .n{background:var(--glow);border-color:var(--glow);color:#050A16}
+.steps li.done b{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(244,238,226,.3)}
+.bar{height:4px;border-radius:999px;background:var(--surface-2);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--glow);box-shadow:0 0 10px rgba(var(--glow-rgb),.7)}
+.feed{list-style:none;margin:10px 0 0;padding:0}
+.feed li{padding:11px 0;border-top:1px solid var(--line)}
+.feed li:first-child{border-top:0}
+.feed a{text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:600;font-size:16px;line-height:1.3}
+.feed a:hover{color:var(--glow)}
+.feed time{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.feed p{color:var(--muted);font-size:13.5px;margin-top:4px;line-height:1.45}
+.linkish{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:12.5px;cursor:pointer;padding:0}
 
 .academy{--ia:142,227,166;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:22px;padding:14px 20px;border:1px solid rgba(var(--ia),.4);border-radius:16px;text-decoration:none;color:var(--ink);
   background:radial-gradient(70% 160% at 100% 100%,rgba(var(--ia),.16),transparent 65%),linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));transition:box-shadow .2s,border-color .2s}
@@ -63,18 +139,58 @@ a.academy:hover{box-shadow:0 14px 48px rgba(var(--ia),.16);border-color:rgba(var
 <main>
   <div id="tc-top" data-nav></div>
   <script src="/assets/tc.js"></script>
+  <script src="/assets/model.js"></script>
 
   <section class="welcome">
     <div>
       <span class="eyebrow">Members&rsquo; Corner</span>
-      <h1 style="margin-top:16px">Tools for <em>owners.</em></h1>
-      <p>The tools I use to think about businesses as an owner. They show their working, so you can disagree with the numbers, not just the answer.</p>
+      <h1 style="margin-top:14px">Tools for <em>owners.</em></h1>
+      <p>Look up any company and see in seconds what its price assumes, and whether the business has ever grown like that. Every tool shows its working, so you can disagree with the numbers, not just the answer.</p>
     </div>
     <div class="cta">
       <a class="btn" href="/join" id="ctaBtn">Sign in with your code</a>
       <span class="who" id="who"></span>
     </div>
   </section>
+
+  <section class="lookup">
+    <h2>Look up a company</h2>
+    <p class="lead">Type a name or ticker. You get what you pay, what the price assumes and what the company has actually delivered, then one click to go deeper.</p>
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Company or ticker, for example Topicus or MSFT" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+      <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+    </div>
+    <div class="quick"><span>Try</span>
+      <button class="chip" type="button" data-sym="CSU.TO">CSU.TO</button>
+      <button class="chip" type="button" data-sym="TOI.V">TOI.V</button>
+      <button class="chip" type="button" data-sym="LMN.V">LMN.V</button>
+      <button class="chip" type="button" data-sym="MSFT">MSFT</button>
+    </div>
+    <div class="lock" id="lockMsg" hidden>Company lookups are for members. <a href="/join">Sign in with your code</a> to try it.</div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="snap" id="snap" hidden></div>
+  </section>
+
+  <div class="cols" id="cols" hidden>
+    <section class="card" id="watchCard">
+      <div class="cardhead"><h2>Your watchlist</h2><small id="watchStamp"></small></div>
+      <p class="hint" id="watchHint">Each row shows what the price assumes against what the company has delivered. It updates every time you visit.</p>
+      <div class="rows" id="rows"></div>
+      <p class="empty" id="watchEmpty">Nothing here yet. Look up a company you own and choose <b>Add to watchlist</b>. Your list stays in this browser.</p>
+    </section>
+    <div>
+      <section class="card" id="stepsCard">
+        <div class="cardhead"><h2>Start here</h2><button class="linkish" type="button" id="hideSteps">Hide</button></div>
+        <p class="hint">Three minutes to see what the tools are for.</p>
+        <ol class="steps" id="steps"></ol>
+        <div class="bar"><i id="stepsBar" style="width:0"></i></div>
+      </section>
+      <section class="card" id="feedCard" hidden>
+        <div class="cardhead"><h2>New from Torghatten</h2><a class="linkish" href="https://torghattencapital.substack.com" style="text-decoration:underline;color:var(--muted)">All posts</a></div>
+        <ul class="feed" id="feed"></ul>
+      </section>
+    </div>
+  </div>
 
   <a class="academy building" id="academyCard" aria-disabled="true">
     <span id="acIcon"></span>
@@ -95,7 +211,7 @@ a.academy:hover{box-shadow:0 14px 48px rgba(var(--ia),.16);border-color:rgba(var
   </footer>
 </main>
 <script>
-// Tiles come from the tool registry in tc.js, the same list the sidebar uses.
+// ---- tiles come from the tool registry in tc.js ---------------------------------
 (function () {
   var TC = window.TC; if (!TC) return;
   var root = document.getElementById("groups");
@@ -113,19 +229,232 @@ a.academy:hover{box-shadow:0 14px 48px rgba(var(--ia),.16);border-color:rgba(var
   var ac = TC.tools.filter(function (t) { return t.href === "/academy"; })[0];
   if (ac) document.getElementById("acIcon").innerHTML = TC.icon(ac.icon);
 })();
+
+// ---- helpers ----------------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) { if (k === "class") n.className = props[k]; else if (k.startsWith("on")) n[k] = props[k]; else n.setAttribute(k, props[k]); }
+  kids.flat().forEach((c) => c != null && n.append(c.nodeType ? c : document.createTextNode(c)));
+  return n;
+}
+const pct = (v, dp = 1) => (v == null || !isFinite(v) ? "n/a" : (v * 100).toFixed(dp) + "%");
+const mx = (v) => (v == null || !isFinite(v) ? "n/a" : (v < 20 ? v.toFixed(1) : Math.round(v)) + "x");
+function money(v, cur) {
+  try { return new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: v >= 1000 ? 0 : 2 }).format(v); } catch (e) { return v.toFixed(2) + " " + cur; }
+}
+const MEAS = { fcf: "free cash flow", fcfa2s: "FCFA2S", eps: "earnings" };
+// The verdict: if the company keeps the slower of its 10-year and 5-year pace, what do you earn?
+const VERDICT = {
+  less: (x) => "If it keeps growing at its past pace, you earn about " + x + " a year from today\u2019s price, more than a 9% requirement. Not overpaying if the past repeats.",
+  same: (x) => "If it keeps growing at its past pace, you earn about " + x + " a year from today\u2019s price, close to a 9% requirement. About fair if the past repeats.",
+  more: (x) => "If it keeps growing at its past pace, you earn about " + x + " a year from today\u2019s price, less than a 9% requirement. You\u2019re paying for growth it hasn\u2019t shown yet.",
+  none: () => "There isn\u2019t enough history to compare with.",
+};
+const BASE_NOTE = { low: "The latest year looks unusually low, so the price may assume less than it seems. Check the starting number.", high: "The latest year looks unusually high, as at a cyclical peak. Check the starting number." };
+const BADGE = { less: "Asks less than it has delivered", same: "In line with history", more: "Asks more than it has delivered", none: "Not enough history" };
+
+// ---- state ------------------------------------------------------------------------
+let member = false, current = null;
+let watch = store.get("tc-watch", []);
+let cache = store.get("tc-watch-cache", {});
+let steps = store.get("tc-steps", {});
+const saveWatch = () => store.set("tc-watch", watch);
+function mark(step) { if (!steps[step]) { steps[step] = 1; store.set("tc-steps", steps); drawSteps(); } }
+
+async function load(sym) {
+  const r = await fetch("/api/company?symbol=" + encodeURIComponent(sym), { headers: { Accept: "application/json" } });
+  if (!r.ok) throw new Error(String(r.status));
+  const data = await r.json();
+  const snap = snapshot(data);
+  if (!snap) throw new Error("nodata");
+  return { data, snap };
+}
+function remember(snap) {
+  cache[snap.symbol] = { name: snap.name, currency: snap.currency, price: snap.price, mult: snap.mult, priced: snap.priced, hist: snap.hist, ret: snap.ret, verdict: snap.verdict, basis: snap.basis, at: Date.now() };
+  store.set("tc-watch-cache", cache);
+}
+
+// ---- lookup -----------------------------------------------------------------------
+async function lookup(sym) {
+  sym = sym.trim().toUpperCase().replace(/^\$/, "");
+  if (!sym) return;
+  closeSuggest(); $("q").value = sym;
+  $("status").textContent = "Fetching " + sym + "…";
+  try {
+    const { data, snap } = await load(sym);
+    $("status").textContent = "";
+    current = snap; remember(snap); mark("look");
+    drawSnap(snap, data);
+    if (watch.includes(snap.symbol)) drawWatch();
+  } catch (e) {
+    $("snap").hidden = true;
+    $("status").textContent = String(e.message) === "404" ? "No data found for " + sym + ". Check the ticker, including the exchange suffix (for example .TO or .OL)." : "The lookup isn\u2019t reachable right now. Try again in a minute.";
+  }
+}
+function drawSnap(s, data) {
+  const box = $("snap"); box.hidden = false; box.textContent = "";
+  const added = watch.includes(s.symbol);
+  const btn = el("button", { class: "btn ghost", type: "button", id: "addWatch", onclick: () => toggleWatch(s.symbol) }, added ? "On your watchlist \u2713" : "+ Add to watchlist");
+  const sub = [s.symbol, data.exchange, s.currency].filter(Boolean).join(", ");
+  box.append(el("div", { class: "snaphead" }, el("div", null, el("h3", null, s.name), el("div", { class: "sub" }, sub)), btn));
+  const pace = s.hist ? s.hist.pace : null;
+  const paceSub = !s.hist ? "not enough history" : s.hist.recent && s.hist.paceIs === "recent" ? "a year, last five years to " + s.hist.to : "a year, trend " + s.hist.from + " to " + s.hist.to;
+  box.append(el("div", { class: "stats" },
+    el("div", { class: "stat" }, el("span", { class: "k" }, "You pay"), el("b", null, mx(s.mult)), el("small", null, MEAS[s.basis] + ", a " + pct(s.yield) + " yield")),
+    el("div", { class: "stat" }, el("span", { class: "k" }, "Price assumes"), el("b", { class: "glow" }, pct(s.priced)), el("small", null, "growth a year for 10 years, then slowing")),
+    el("div", { class: "stat" }, el("span", { class: "k" }, "It has delivered"), el("b", null, pace != null ? pct(pace) : "n/a"), el("small", null, paceSub)),
+  ));
+  box.append(el("p", { class: "verdict" }, VERDICT[s.verdict](pct(s.ret))));
+  const chips = el("div", { class: "chips" });
+  if (s.basis === "fcfa2s") chips.append(el("span", { class: "pill ok" }, el("i"), "Serial acquirer: measured on cash flow to shareholders"));
+  else if (s.serial) chips.append(el("span", { class: "pill warn" }, el("i"), "Serial acquirer: free cash flow overstates what owners can take out"));
+  if (s.base) chips.append(el("span", { class: "pill warn" }, el("i"), BASE_NOTE[s.base]));
+  if (s.check) chips.append(el("span", { class: "pill " + (s.check === "ok" ? "ok" : s.check === "warn" ? "warn" : "") }, el("i"), s.check === "ok" ? "Cross-checked with a second source" : s.check === "warn" ? "Sources disagree. Check before relying" : "One data source (Yahoo)"));
+  if (chips.children.length) box.append(chips);
+  const q = "?t=" + encodeURIComponent(s.symbol);
+  box.append(el("div", { class: "next" },
+    el("a", { class: "main", href: "/reverse-dcf" + q, "data-step": "compare" }, "Open the Reverse DCF \u2192"),
+    el("a", { href: "/kelly" + q }, "Size the position"),
+    el("a", { href: "/attention" + q }, "How loud is the crowd?"),
+    el("a", { href: "/held" + q }, "Would you have held?"),
+  ));
+}
+
+// ---- search suggestions -----------------------------------------------------------
+let sugg = [], sel = -1, timer = null, sseq = 0;
+function closeSuggest() { $("suggest").hidden = true; $("q").setAttribute("aria-expanded", "false"); sugg = []; sel = -1; }
+function drawSuggest() {
+  const ul = $("suggest"); ul.textContent = "";
+  sugg.forEach((x, i) => {
+    const li = el("li", { role: "option", "aria-selected": String(i === sel) }, el("span", null, el("span", { class: "sym" }, x.symbol), " " + x.name), el("span", { class: "ex" }, x.exchange));
+    li.onpointerdown = (ev) => { ev.preventDefault(); lookup(x.symbol); };
+    ul.append(li);
+  });
+  ul.hidden = !sugg.length; $("q").setAttribute("aria-expanded", String(!!sugg.length));
+}
+async function runSearch(q) {
+  const my = ++sseq;
+  try {
+    const r = await fetch("/api/search?q=" + encodeURIComponent(q));
+    if (!r.ok) return;
+    const { results } = await r.json();
+    if (my !== sseq) return;
+    sugg = results; sel = -1; drawSuggest();
+  } catch (e) {}
+}
+$("q").addEventListener("input", () => {
+  clearTimeout(timer);
+  const q = $("q").value.trim();
+  if (q.length < 2) { closeSuggest(); return; }
+  timer = setTimeout(() => runSearch(q), 250);
+});
+$("q").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (!sugg.length) return; e.preventDefault();
+    sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + sugg.length) % sugg.length; drawSuggest();
+  } else if (e.key === "Enter") {
+    e.preventDefault(); clearTimeout(timer);
+    const q = $("q").value.trim();
+    if (sugg.length) lookup(sugg[Math.max(sel, 0)].symbol);
+    else if (/^\$?[A-Za-z0-9][A-Za-z0-9.\-]{0,11}$/.test(q)) lookup(q);
+    else if (q) runSearch(q);
+  } else if (e.key === "Escape") closeSuggest();
+});
+$("q").addEventListener("blur", () => setTimeout(closeSuggest, 150));
+document.querySelectorAll(".chip").forEach((b) => (b.onclick = () => lookup(b.dataset.sym)));
+
+// ---- watchlist --------------------------------------------------------------------
+function toggleWatch(sym) {
+  const i = watch.indexOf(sym);
+  if (i >= 0) watch.splice(i, 1); else { watch.unshift(sym); watch = watch.slice(0, 20); mark("save"); }
+  saveWatch(); drawWatch();
+  if (current && current.symbol === sym) { const b = $("addWatch"); if (b) b.textContent = watch.includes(sym) ? "On your watchlist \u2713" : "+ Add to watchlist"; }
+}
+function drawWatch() {
+  const rows = $("rows"); rows.textContent = "";
+  $("watchEmpty").hidden = watch.length > 0;
+  watch.forEach((sym) => {
+    const c = cache[sym];
+    const row = el("div", { class: "row", tabindex: "0", role: "button", "aria-label": "Show " + sym });
+    row.append(
+      el("div", { class: "nm" }, el("b", null, c ? c.name : sym), el("span", null, sym)),
+      el("div", { class: "mu" }, c ? mx(c.mult) : "\u2026", el("small", null, c ? "you pay" : "loading")),
+      el("div", { class: "vd" },
+        c ? el("span", { class: "num" }, pct(c.priced) + " assumed \u00b7 " + (c.hist ? pct(c.hist.pace != null ? c.hist.pace : c.hist.cagr) : "n/a") + " delivered") : "",
+        c ? el("span", { class: "badge " + c.verdict }, el("i"), BADGE[c.verdict]) : ""),
+      el("button", { class: "rm", type: "button", "aria-label": "Remove " + sym, title: "Remove", onclick: (ev) => { ev.stopPropagation(); toggleWatch(sym); } }, "\u00d7"),
+    );
+    const open = () => lookup(sym).then(() => $("snap").scrollIntoView({ behavior: "smooth", block: "center" }));
+    row.onclick = open; row.onkeydown = (ev) => { if (ev.key === "Enter") open(); };
+    rows.append(row);
+  });
+}
+async function refreshWatch() {
+  const queue = watch.slice(); let done = 0;
+  const run = async () => {
+    while (queue.length) {
+      const sym = queue.shift();
+      try { const { snap } = await load(sym); remember(snap); } catch (e) {}
+      done++; drawWatch();
+    }
+  };
+  await Promise.all([run(), run()]);
+  if (watch.length) $("watchStamp").textContent = "Updated " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+
+// ---- start here -------------------------------------------------------------------
+const STEPS = [
+  ["look", "Look up a company you own", "Type its name above. You get the verdict in a few seconds."],
+  ["compare", "See what its price assumes", "Open the Reverse DCF and move the sliders to test your own view."],
+  ["save", "Add it to your watchlist", "Next visit you see at a glance whether anything changed."],
+];
+function drawSteps() {
+  const done = STEPS.filter((x) => steps[x[0]]).length;
+  $("stepsCard").hidden = !!steps.hidden || done === STEPS.length;
+  const ol = $("steps"); ol.textContent = "";
+  STEPS.forEach((x, i) => ol.append(el("li", { class: steps[x[0]] ? "done" : "" }, el("span", { class: "n" }, steps[x[0]] ? "\u2713" : String(i + 1)), el("div", null, el("b", null, x[1]), el("span", null, x[2])))));
+  $("stepsBar").style.width = Math.round((done / STEPS.length) * 100) + "%";
+}
+$("hideSteps").onclick = () => { steps.hidden = 1; store.set("tc-steps", steps); drawSteps(); };
+document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a[data-step]"); if (a) mark(a.dataset.step); });
+
+// ---- newsletter -------------------------------------------------------------------
+async function drawFeed() {
+  try {
+    const { posts } = await (await fetch("/api/health?feed=1")).json();
+    if (!posts || !posts.length) return;
+    const ul = $("feed");
+    posts.slice(0, 3).forEach((p) => ul.append(el("li", null, el("a", { href: p.link, target: "_blank", rel: "noopener" }, p.title), el("time", null, p.date ? new Date(p.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""), p.summary ? el("p", null, p.summary) : "")));
+    $("feedCard").hidden = false;
+  } catch (e) {}
+}
+
+// ---- boot -------------------------------------------------------------------------
 fetch("/api/me").then((r) => r.json()).then((me) => {
   if (me.admin) {
-    // The admin can open the course while it's being built.
-    const c = document.getElementById("academyCard");
+    const c = $("academyCard");
     c.href = "/academy"; c.classList.remove("building"); c.removeAttribute("aria-disabled");
-    document.getElementById("acTag").hidden = true;
-    document.getElementById("acSub").textContent = "Admin preview. Members don\u2019t see the course yet.";
-    document.getElementById("acGo").hidden = false;
+    $("acTag").hidden = true;
+    $("acSub").textContent = "Admin preview. Members don\u2019t see the course yet.";
+    $("acGo").hidden = false;
   }
-  if (!me.member) return;
-  const b = document.getElementById("ctaBtn");
-  b.textContent = "Open Reverse DCF"; b.href = "/reverse-dcf";
-  document.getElementById("who").textContent = me.email ? "Signed in as " + me.email : "Signed in";
+  member = !!me.member;
+  if (member) {
+    const b = $("ctaBtn"); b.textContent = "Open Reverse DCF"; b.href = "/reverse-dcf";
+    $("who").textContent = me.email ? "Signed in as " + me.email : "Signed in";
+    $("cols").hidden = false;
+    drawSteps(); drawWatch(); refreshWatch(); drawFeed();
+    const t0 = new URLSearchParams(location.search).get("t");
+    if (t0) lookup(t0);
+  } else {
+    $("q").disabled = true; $("lockMsg").hidden = false;
+    document.querySelectorAll(".chip").forEach((b) => (b.disabled = true));
+  }
 }).catch(() => {});
 </script>
 </body>

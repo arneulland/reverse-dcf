@@ -127,14 +127,39 @@ To switch to a paid provider later, replace the three functions in
 
 ## The model
 
-Value today = dividends received over N years + the price in year N, both
-discounted at the required return. The price in year N is free cash flow per
-share in that year times the exit multiple. The app sets value equal to today's
-price and solves for growth. Buybacks aren't a cash flow in the model, because
-they already show up as growth per share.
+All maths is in `public/assets/model.js`, shared by the Reverse DCF page and the front page.
 
-Free cash flow is cash from operations minus capital expenditure. Acquisition
-spending isn't deducted.
+Value today = dividends you collect + everything after, discounted at the return you require:
+
+1. **Years 1 to N (10):** cash flow per share grows at g. The company pays out its current dividend share of it. Buybacks aren't payout: they show up as faster growth per share, in the forecast and in the track record, so they aren't counted twice.
+2. **Years N+1 to N+10:** growth fades in a straight line to 3%, and the payout rises to 100%, because a business that grows slowly no longer needs its cash.
+3. **After that:** 3% a year forever, all paid out, worth `(1+3%)/(r-3%)` times cash flow.
+
+The page solves for g. There's no exit multiple to guess: the multiple the stock would trade at in year N is an output, shown against the multiples it has traded at before. The only input is the required return (default 9%); years of growth (5 to 15) and stock-based pay sit under "Fine-tune".
+
+Free cash flow is cash from operations minus capital expenditure, minus stock-based pay where the data has it. Acquisition spending isn't deducted.
+
+### Track record and verdict
+
+- **Trend growth**, not first-to-last: the slope of a log-linear fit through up to ten fiscal years (`historyStats()`). One odd year at either end moves it a little, not a lot. Needs four positive years over three years or more, and a positive latest year.
+- **Last five years**, when there are at least eight years, so a change of pace shows.
+- **Business vs share count:** per-share growth split into growth in total cash flow and the change in the share count (buybacks or dilution).
+- **Verdict:** the return you'd earn at today's price if the company keeps the slower of its ten-year and five-year pace (`returnIf()`), against the return you require. Within one point counts as fair.
+- **Years priced:** how many years of growth at that pace the price pays for before the fade (`yearsPriced()`), capped at 30.
+
+### Starting point
+
+`baseCheck()` compares the starting figure with the median of the last five years. More than 35% below it is a likely one-off (Coca-Cola's 2024 IRS deposit and 2025 fairlife payment); well above it, allowing for normal growth, is a likely cyclical peak. Either way the page offers a one-click "use the typical year".
+
+### Measures by company type
+
+- **Serial acquirers** with company-reported FCFA2S open on it (`lib/acquirers.js`).
+- **Banks and insurers** (industry from Yahoo search) open on earnings, because their cash flow mixes in customers' money. Visa and Mastercard ("Credit Services") are not treated as banks.
+- **Everyone else** opens on free cash flow after stock-based pay.
+
+### Missing SEC share counts
+
+Some filers (Visa) tag share counts per share class, so SEC years have cash flow but no share count. Those years get an estimate: the oldest known count rolled back at the pace of the known years (capped at 5% a year), flagged as `shares_estimated` and shown on the page. The share-count trend only uses real counts.
 
 ## Member access
 
@@ -181,3 +206,12 @@ includes the year. Check that the currency matches Yahoo's financial currency fo
 | Lumine Group (US$m) | 2022 to 2025 | Releases for FY2023 and FY2025. The share count rose from about 73m to about 256m in 2024, so growth is only measured from 2024 |
 
 These are manual copies. Check them against the next release before quoting them.
+
+## Members' front page
+
+`public/index.html` is the portal home. A member types a company and gets a one-screen snapshot: what you pay, what the price assumes, what the company has delivered, a verdict and a data-check chip. Next-step buttons carry the ticker to the other tools.
+
+- **Shared model.** `public/assets/model.js` holds the reverse-DCF maths and `snapshot(data)`. The Reverse DCF page and the front page both load it, so the two never disagree. `test/run.js` loads the same file.
+- **Watchlist and Start here.** Stored in this browser only (`tc-watch`, `tc-watch-cache`, `tc-steps` in `localStorage`). Verdicts refresh on every visit. Cross-device lists need a database and are not built yet.
+- **Newsletter feed.** `GET /api/health?feed=1` returns the latest Substack posts (`lib/feed.js`, cached 30 minutes). It lives in `health.js` because the Hobby plan caps the project at 12 functions and `middleware.js` counts as one.
+- **Non-members.** The lookup is disabled and points to `/join`. The gated APIs stay gated.

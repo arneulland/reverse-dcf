@@ -10,29 +10,51 @@ const { history } = await import("../lib/edgar.js");
 const { buildCompany } = await import("../lib/build.js");
 
 // --- the model, taken straight from the page --------------------------------
-const html = readFileSync(new URL("../public/reverse-dcf/index.html", import.meta.url), "utf8");
-const src = html.match(/<script id="model">([\s\S]*?)<\/script>/)[1];
+const src = readFileSync(new URL("../public/assets/model.js", import.meta.url), "utf8");
 const mod = { exports: {} };
 vm.runInNewContext(src, { module: mod, Math, isFinite });
-const { impliedGrowth, scenarioReturn, futurePrice } = mod.exports;
+const M = mod.exports;
+const { presentValue, impliedGrowth, returnIf, priceAt, multipleAt, yearsPriced, trendGrowth, historyStats, baseCheck } = M;
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: got ${a}, want ${b}`);
 
-// Constellation Software write-up: US$2,387 a share, US$91.74 FCFA2S, no payout.
-const P = 2387, F = 91.74, fx = 3385 / 2387;
-near(P / F, 26.0, 0.05, "multiple");
-near(impliedGrowth(P, F, 0.09, 20, 10, 0), 0.119, 0.002, "priced-in growth (~12%)");
-near(scenarioReturn(P, F, 0.08, 18, 10, 0), 0.04, 0.005, "bear return (~4%)");
-near(scenarioReturn(P, F, 0.13, 22, 10, 0), 0.11, 0.005, "base return (~11%)");
-near(scenarioReturn(P, F, 0.17, 25, 10, 0), 0.16, 0.006, "bull return (~16%)");
-near(futurePrice(F, 0.08, 18, 10) * fx, 5060, 15, "bear price C$");
-near(futurePrice(F, impliedGrowth(P, F, 0.09, 20, 10, 0), 20, 10) * fx, 8010, 15, "priced-in price C$");
-near(futurePrice(F, 0.13, 22, 10) * fx, 9720, 15, "base price C$");
-near(futurePrice(F, 0.17, 25, 10) * fx, 15630, 20, "bull price C$");
-// round trip with dividends: the implied growth must earn exactly the required return
-const g = impliedGrowth(100, 5, 0.1, 15, 10, 0.4);
-near(scenarioReturn(100, 5, g, 15, 10, 0.4), 0.1, 1e-6, "round trip with payout");
-assert.ok(g < impliedGrowth(100, 5, 0.1, 15, 10, 0), "dividends lower the growth needed");
-assert.equal(impliedGrowth(100, -2, 0.1, 15, 10, 0), null, "negative FCF has no answer");
+// With 3% growth from day one and everything paid out, the model is a plain perpetuity.
+near(presentValue(1, 0.03, 0.09, 1, 10), 1.03 / 0.06, 1e-9, "3% forever, all paid out = (1+g)/(r-g)");
+near(multipleAt(0.03, 0.09, 1), 1.03 / 0.06, 1e-9, "multiple then is the steady-state multiple");
+// Round trips: the implied growth earns exactly the required return, with and without payout.
+for (const pay of [0, 0.23, 0.8]) {
+  const g = impliedGrowth(429.56, 11.7, 0.09, pay, 10);
+  near(returnIf(429.56, 11.7, g, pay, 10), 0.09, 1e-6, "round trip, payout " + pay);
+  near(priceAt(11.7, g, 0.09, pay, 10) / (11.7 * Math.pow(1 + g, 10)), multipleAt(g, 0.09, pay), 1e-9, "price then = multiple x cash flow then");
+}
+// Higher required return needs more growth; more years at high growth need less.
+assert.ok(impliedGrowth(100, 4, 0.10, 0.3) > impliedGrowth(100, 4, 0.08, 0.3), "higher return needs more growth");
+assert.ok(impliedGrowth(100, 4, 0.09, 0.3, 15) < impliedGrowth(100, 4, 0.09, 0.3, 5), "a longer runway needs less growth a year");
+assert.equal(impliedGrowth(100, -2, 0.1, 0), null, "negative cash flow has no answer");
+// Years priced: growing at exactly the implied rate for 10 years is what the price pays for.
+{
+  const g = impliedGrowth(400, 10, 0.09, 0.2, 10);
+  near(yearsPriced(400, 10, g, 0.09, 0.2).years, 10, 0.05, "years priced at the implied growth = 10");
+  assert.equal(yearsPriced(400, 10, 0.02, 0.09, 0.2), null, "no answer when growth is below the fade rate");
+}
+// Trend growth ignores the order of noise and recovers a clean rate.
+near(trendGrowth([0, 1, 2, 3, 4].map((t) => ({ t, v: 5 * Math.pow(1.12, t) }))), 0.12, 1e-9, "trend of a clean 12% series");
+{
+  // Visa-like: two weak early years pull a first-to-last rate around far more than the trend.
+  const v = [2.54, 2.11, 3.63, 5.29, 5.33, 4.38, 6.64, 8.37, 9.45, 9.21, 10.97, 11.43];
+  const rows = v.map((ps, i) => ({ year: 2015 + i, date: `${2015 + i}-09-30`, ps, total: ps * 2, shares: 2 }));
+  const h = historyStats(rows);
+  assert.equal(h.from, 2016, "uses the last ten years");
+  near(h.cagr, 0.160, 0.005, "Visa-like ten-year trend");
+  near(h.recent.cagr, 0.106, 0.005, "last five years");
+  assert.equal(h.pace, h.recent.cagr, "the verdict uses the slower pace");
+  near(h.shares, 0, 1e-9, "flat share count");
+}
+assert.equal(historyStats([{ year: 2024, date: "2024-12-31", ps: 1 }, { year: 2025, date: "2025-12-31", ps: 2 }]), null, "too few years");
+// Starting point checks.
+assert.equal(baseCheck([2.59, 2.19, 2.25, 1.10, 1.23], 1.23).kind, "low", "Coca-Cola 2025: one-off payments");
+assert.equal(baseCheck([1, 1.2, 0.8, 1, 1.1], 3).kind, "high", "a cyclical at the top");
+assert.equal(baseCheck([41.7, 40.3, 54.7, 69.5, 79.4], 79.4, 0.16), null, "a fast grower is not a peak");
+assert.equal(baseCheck([2.59, 2.19, 2.25, 2.4, 2.3], 2.2), null, "a normal year is not flagged");
 
 // --- data assembly ----------------------------------------------------------
 const hits = await search("constellation");
@@ -54,6 +76,33 @@ assert.equal(csu.annual.length, 4);
 assert.ok(csu.annual.every((r) => r.price > 0 && r.fx > 1.1), "year-end price and fx present");
 assert.equal(csu.ttm.dividends, 8.5e7, "dividends are positive");
 
+// Visa-style filer: SEC years have cash flow but no share count (tagged per share class).
+{
+  const [c, fund] = await Promise.all([chart("SPLT"), fundamentals("SPLT")]);
+  const real = await history("SPLT");
+  const old = real.filter((r) => r.date < fund.annualFreeCashFlow[0].date.slice(0, 4) + "-01-01");
+  const noShares = real.map((r) => ({ ...r, shares: null }));
+  if (noShares.length) {
+    const b = buildCompany({ symbol: "SPLT", chart: c, fund, edgarRows: noShares });
+    assert.ok(b.annual.length >= fund.annualFreeCashFlow.length, "rows without share counts do not drop Yahoo years");
+    if (b.annual.length > fund.annualFreeCashFlow.length) {
+      assert.ok(b.warnings.includes("shares_estimated") && b.sharePace, "estimated share counts are flagged");
+      const est = b.annual.filter((r) => r.sharesEst), known = b.annual.filter((r) => !r.sharesEst);
+      assert.ok(est.length && est.every((r) => r.shares > 0), "estimated years get a share count");
+      // rolled back at the known pace: the oldest estimate sits on the known trend
+      const pace = b.sharePace.pace;
+      const yrs = (Date.parse(known[0].date) - Date.parse(est[0].date)) / (365.25 * 864e5);
+      near(est[0].shares, known[0].shares / Math.pow(1 + pace, yrs), 1, "share estimate follows the known pace");
+    }
+  }
+  {
+    const { isFinancial } = await import("../lib/build.js");
+    assert.equal(isFinancial({ industry: "Banks - Diversified" }), true);
+    assert.equal(isFinancial({ industry: "Insurance - Life" }), true);
+    assert.equal(isFinancial({ industry: "Credit Services" }), false, "Visa and Mastercard are not banks");
+    assert.equal(isFinancial(null), false);
+  }
+}
 const sp = await company("SPLT", true);
 assert.deepEqual(sp.sources, ["yahoo", "edgar"]);
 assert.equal(sp.annual[0].year, 2014); assert.equal(sp.annual.length, 12);
@@ -71,9 +120,6 @@ assert.equal(gap.annual[0].year, 2019, "history starts after the gap");
 
 console.log("All checks passed.");
 
-// CSU screenshot case: 12% required, 18x exit, price 3,492, FCF/share 188.57.
-near(impliedGrowth(3492, 188.57, 0.12, 18, 10, 0), 0.1232, 0.0005, "no dividend");
-near(impliedGrowth(3492, 188.57, 0.12, 18, 10, 0.03), 0.1213, 0.0006, "actual 3% payout");
 console.log("Payout checks passed.");
 
 // --- attention score ---------------------------------------------------------
@@ -597,4 +643,40 @@ console.log("Payout checks passed.");
   assert.ok(sp3.check.items.some((i) => i.id === "price" && i.ok), "SPLT price matches Stooq");
   assert.ok(sp3.check.items.filter((i) => i.id === "fcf").length >= 1, "SPLT cash flow is compared with SEC filings");
   console.log("Second-source check passed.");
+}
+
+// --- front page: snapshot and feed ---------------------------------------------
+{
+  const { snapshot } = mod.exports;
+  const csu4 = await company("CSU.TO", false);
+  const sn = snapshot(csu4);
+  assert.equal(sn.basis, "fcfa2s");
+  near(sn.hist.cagr, 0.1636, 0.001, "CSU FCFA2S per share trend 2018-2025");
+  near(sn.hist.recent.cagr, 0.1372, 0.001, "CSU last five years");
+  near(sn.priced, 0.1302, 0.001, "CSU priced-in growth");
+  near(sn.ret, 0.093, 0.001, "CSU return if the slower pace repeats");
+  assert.equal(sn.verdict, "same", "9.3% against 9% required is fair");
+  near(sn.mult, 30.1, 0.1, "snapshot multiple");
+  const sp4 = snapshot(await company("SPLT", false));
+  assert.equal(sp4.basis, "fcf"); assert.ok(sp4.priced != null && sp4.hist, "ordinary company uses free cash flow");
+  assert.equal(snapshot(null), null);
+
+  const { parseFeed, latestPosts } = await import("../lib/feed.js");
+  const posts = await latestPosts(5);
+  assert.equal(posts.length, 2, "an item without a link is dropped");
+  assert.equal(posts[0].title, "The Three-Page Deep Dive: Topicus");
+  assert.equal(posts[0].date, "2026-12-11");
+  assert.equal(posts[0].summary, "Four questions, three pages. What Topicus earns for its owners & what it costs.");
+  assert.deepEqual(parseFeed("not xml"), []);
+  const out = {}; const res = { setHeader() {}, status(c) { out.code = c; return this; }, json(b) { out.body = b; } };
+  await (await import("../api/health.js")).default({ query: { feed: "1" } }, res);
+  assert.equal(out.code, 200); assert.equal(out.body.posts.length, 2, "front page feed comes from /api/health?feed=1");
+  // Low-base check: Coca-Cola's reported FCF per share was cut by one-off payments (2021-25 from StockAnalysis).
+  const { lowBase } = mod.exports;
+  const ko = lowBase([2.59, 2.19, 2.25, 1.10, 1.23], 1.23);
+  assert.ok(ko && Math.abs(ko.median - 2.19) < 1e-9 && ko.below > 0.4, "KO-style one-off year is flagged against the median");
+  assert.equal(lowBase([2.59, 2.19, 2.25, 2.4, 2.3], 2.2), null, "a normal year is not flagged");
+  assert.equal(lowBase([1, 2], 0.1), null, "too little history: no flag");
+  assert.equal(lowBase([2, 2, 2, 2, 2], -1), null, "negative base is handled elsewhere");
+  console.log("Front page checks passed.");
 }
