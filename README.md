@@ -181,3 +181,12 @@ includes the year. Check that the currency matches Yahoo's financial currency fo
 | Lumine Group (US$m) | 2022 to 2025 | Releases for FY2023 and FY2025. The share count rose from about 73m to about 256m in 2024, so growth is only measured from 2024 |
 
 These are manual copies. Check them against the next release before quoting them.
+
+## Members' front page
+
+`public/index.html` is the portal home. A member types a company and gets a one-screen snapshot: what you pay, what the price assumes, what the company has delivered, a verdict and a data-check chip. Next-step buttons carry the ticker to the other tools.
+
+- **Shared model.** `public/assets/model.js` holds the reverse-DCF maths and `snapshot(data)`. The Reverse DCF page and the front page both load it, so the two never disagree. `test/run.js` loads the same file.
+- **Watchlist and Start here.** Stored in this browser only (`tc-watch`, `tc-watch-cache`, `tc-steps` in `localStorage`). Verdicts refresh on every visit. Cross-device lists need a database and are not built yet.
+- **Newsletter feed.** `GET /api/health?feed=1` returns the latest Substack posts (`lib/feed.js`, cached 30 minutes). It lives in `health.js` because the Hobby plan caps the project at 12 functions and `middleware.js` counts as one.
+- **Non-members.** The lookup is disabled and points to `/join`. The gated APIs stay gated.

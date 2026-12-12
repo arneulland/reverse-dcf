@@ -280,39 +280,7 @@ footer a{color:inherit}
 </main>
 <script src="/assets/tc.js"></script>
 
-<script id="model">
-// ---- Valuation model (pure functions; unit-tested in test/run.js) ------------
-// Value today = dividends paid along the way + the price in year N, discounted
-// at the return you require. Buybacks are not a cash flow here: they show up as
-// faster growth per share.
-function presentValue(f0, g, r, m, n, payout) {
-  let v = 0, f = f0;
-  for (let t = 1; t <= n; t++) { f *= 1 + g; v += (payout * f) / Math.pow(1 + r, t); }
-  return v + (f * m) / Math.pow(1 + r, n);
-}
-function bisect(fn, lo, hi) {
-  let flo = fn(lo), fhi = fn(hi);
-  if (!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) return null;
-  for (let i = 0; i < 80; i++) {
-    const mid = (lo + hi) / 2, fm = fn(mid);
-    if (flo * fm <= 0) { hi = mid; } else { lo = mid; flo = fm; }
-  }
-  return (lo + hi) / 2;
-}
-// Growth in FCF per share that makes the value equal today's price.
-function impliedGrowth(price, f0, r, m, n, payout) {
-  if (!(price > 0) || !(f0 > 0) || !(m > 0)) return null;
-  return bisect((g) => presentValue(f0, g, r, m, n, payout) - price, -0.6, 2);
-}
-// Annual return if you pay today's price and the scenario plays out.
-function scenarioReturn(price, f0, g, m, n, payout) {
-  if (!(price > 0) || !(f0 > 0) || !(m > 0)) return null;
-  return bisect((r) => presentValue(f0, g, r, m, n, payout) - price, -0.9, 5);
-}
-function futurePrice(f0, g, m, n) { return f0 * Math.pow(1 + g, n) * m; }
-function cagr(a, b, years) { return a > 0 && b > 0 && years > 0 ? Math.pow(b / a, 1 / years) - 1 : null; }
-if (typeof module !== "undefined") module.exports = { presentValue, impliedGrowth, scenarioReturn, futurePrice, cagr };
-</script>
+<script src="/assets/model.js"></script>
 
 <script>
 // Set this to your Substack address to show a link in the footer.
