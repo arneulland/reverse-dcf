@@ -534,3 +534,34 @@ console.log("Payout checks passed.");
   assert.ok(readdirSync(new URL("../api/", import.meta.url)).length <= 11, "11 functions at most, so middleware still fits the Hobby plan's 12");
   console.log("Access checks passed.");
 }
+
+// --- serial acquirers and the earnings measure -------------------------------
+{
+  const { acquirerFor, ACQUIRERS } = await import("../lib/acquirers.js");
+  const a = acquirerFor("csu.to");
+  assert.ok(a.serial && a.fcfa2s, "Constellation is a serial acquirer with FCFA2S data");
+  assert.equal(a.fcfa2s.rows.at(-1).fcfa2s, 1683e6, "FY2025 FCFA2S, US$ million as reported");
+  near(a.fcfa2s.rows.at(-1).fcfa2s / a.fcfa2s.rows.at(-1).shares, 79.4, 0.1, "CSU FCFA2S per share 2025");
+  const cagr = Math.pow((1683 / 559), 1 / 7) - 1;
+  near(cagr, 0.17, 0.005, "CSU FCFA2S growth 2018 to 2025 is about 17%");
+  assert.ok(acquirerFor("LIFCO-B.ST").serial && !acquirerFor("LIFCO-B.ST").fcfa2s, "flagged without data");
+  assert.ok(!acquirerFor("MSFT").serial, "ordinary companies aren't flagged");
+  for (const [sym, e] of Object.entries(ACQUIRERS)) {
+    const yrs = e.rows.map((r) => r.year);
+    assert.ok(yrs.every((y, i) => i === 0 || y === yrs[i - 1] + 1), sym + " years are consecutive");
+    assert.ok(e.rows.every((r) => r.v > 0 && r.shares > 0), sym + " has positive figures");
+  }
+  // Topicus reports in euros and trades in Canadian dollars; the page converts.
+  assert.equal(ACQUIRERS["TOI.V"].currency, "EUR");
+
+  const csu2 = await company("CSU.TO", false);
+  assert.equal(csu2.serial, true);
+  assert.equal(csu2.fcfa2s.currency, "USD");
+  assert.equal(csu2.fcfa2s.rows.length, 8);
+  assert.ok(Date.parse(csu2.monthly[0][0]) <= Date.parse("2018-02-01"), "price history reaches back to the first FCFA2S year");
+  assert.equal(csu2.annual.at(-1).eps, 24.15, "annual earnings per share");
+  assert.equal(csu2.ttm.eps, 27.3, "trailing earnings per share");
+  const sp2 = await company("SPLT", false);
+  assert.equal(sp2.serial, false); assert.equal(sp2.fcfa2s, null);
+  console.log("Serial acquirer checks passed.");
+}

@@ -4,7 +4,7 @@ Torghatten Capital's tool platform. Each tool is one page under `public/`:
 
 | Page | Tool |
 |---|---|
-| `/` | Hub with links to every tool. Old reverse DCF links (`/?t=CSU.TO`) redirect to `/reverse-dcf`. |
+| `/` | Front page: compact tiles grouped like the sidebar. Old reverse DCF links (`/?t=CSU.TO`) redirect to `/reverse-dcf`. |
 | `/reverse-dcf` | Members only. Works backwards from a share price to the free cash flow growth it assumes |
 | `/attention` | Members only. Attention score: how much a stock is talked about, 1 to 100 |
 | `/diversification` | Members only. Diversification simulator: how much edge concentration needs |
@@ -14,9 +14,15 @@ Torghatten Capital's tool platform. Each tool is one page under `public/`:
 | `/kelly` | Members only. Kelly sizer: position size from the odds, after a reality check on overconfidence, fragility and portfolio size |
 | `/books` | Members only. Shelf Compass: the [Next Read](https://github.com/arneulland/next-read) book finder, with 500+ books, roles, topics, recommenders and six sliders |
 
-Shared look and header live in `public/assets/tc.css` and `public/assets/tc.js`.
-To add a tool, add `public/<name>/index.html`, load those two files, and add a
-link in `TOOLS` in `tc.js` and a card in `public/index.html`.
+Shared look and navigation live in `public/assets/tc.css` and `public/assets/tc.js`.
+`tc.js` holds the tool registry (`TOOLS` and `GROUPS`). The grouped sidebar and the tiles on
+the front page both read it, so a new tool is:
+
+1. Add `public/<name>/index.html` with `<div id="tc-top" data-nav></div>` and the two shared files.
+2. Add one entry to `TOOLS` in `tc.js` (name, group, icon, accent colour, one-line description).
+3. Add the path to `GATED` in `lib/access.js` and to the matcher in `middleware.js`.
+
+On screens under 900px the sidebar becomes a drawer. On wider screens it can be collapsed to icons.
 
 ## Attention score
 
@@ -151,3 +157,27 @@ Saving commits the JSON file to GitHub, and Vercel redeploys in a minute or two.
 - Optional: `GITHUB_REPO` (default `arneulland/reverse-dcf`) and `GITHUB_BRANCH` (default `main`).
 
 Locally, run the dev server with `ACADEMY_LOCAL_WRITE=1` to save to disk instead.
+
+## Measures: free cash flow, earnings and FCFA2S
+
+The page lets you choose what the price is compared with.
+
+- **Free cash flow** and **Earnings** (diluted EPS) come from Yahoo.
+- **FCFA2S** (free cash flow available to shareholders) is the company's own non-IFRS measure, used by
+  Constellation Software, Topicus and Lumine. Yahoo doesn't carry it, so the figures live in
+  `lib/acquirers.js` and are copied from each company's annual results release. Those three open on FCFA2S.
+  Other serial acquirers (Lifco, Addtech, Indutrade, Lagercrantz, Halma, Roper, TransDigm) show a warning instead.
+
+To add a company, add an entry to `ACQUIRERS` with its reporting currency, the yearly FCFA2S in millions and the
+weighted average shares the company uses for per-share figures. Use the figure as shown in the latest release that
+includes the year. Check that the currency matches Yahoo's financial currency for the ticker, or the page won't offer it.
+
+### FCFA2S data
+
+| Company | Years | Source |
+|---|---|---|
+| Constellation Software (US$m) | 2018 to 2025 | Annual results releases for FY2019, FY2020, FY2022, FY2024 and FY2025 and the Q4 2025 MD&A. Shares: 21.2m as reported |
+| Topicus.com (EUR m) | 2022 to 2025 | Joint Constellation/Topicus releases for FY2022, FY2023 and FY2025. Per share uses basic weighted shares. 2022 is the 54.5 shown in the FY2023 release (the FY2022 release said 54.2) |
+| Lumine Group (US$m) | 2022 to 2025 | Releases for FY2023 and FY2025. The share count rose from about 73m to about 256m in 2024, so growth is only measured from 2024 |
+
+These are manual copies. Check them against the next release before quoting them.
