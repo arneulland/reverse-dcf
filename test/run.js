@@ -10,8 +10,7 @@ const { history } = await import("../lib/edgar.js");
 const { buildCompany } = await import("../lib/build.js");
 
 // --- the model, taken straight from the page --------------------------------
-const html = readFileSync(new URL("../public/reverse-dcf/index.html", import.meta.url), "utf8");
-const src = html.match(/<script id="model">([\s\S]*?)<\/script>/)[1];
+const src = readFileSync(new URL("../public/assets/model.js", import.meta.url), "utf8");
 const mod = { exports: {} };
 vm.runInNewContext(src, { module: mod, Math, isFinite });
 const { impliedGrowth, scenarioReturn, futurePrice } = mod.exports;
@@ -564,4 +563,31 @@ console.log("Payout checks passed.");
   const sp2 = await company("SPLT", false);
   assert.equal(sp2.serial, false); assert.equal(sp2.fcfa2s, null);
   console.log("Serial acquirer checks passed.");
+}
+
+// --- front page: snapshot and feed ---------------------------------------------
+{
+  const { snapshot } = mod.exports;
+  const csu4 = await company("CSU.TO", false);
+  const sn = snapshot(csu4);
+  assert.equal(sn.basis, "fcfa2s");
+  near(sn.hist.cagr, 0.171, 0.002, "snapshot history matches the page (17.1%)");
+  near(sn.priced, 0.113, 0.002, "snapshot priced-in growth matches the page (11.3%)");
+  assert.equal(sn.verdict, "less");
+  near(sn.mult, 30.1, 0.1, "snapshot multiple");
+  const sp4 = snapshot(await company("SPLT", false));
+  assert.equal(sp4.basis, "fcf"); assert.ok(sp4.priced != null && sp4.hist, "ordinary company uses free cash flow");
+  assert.equal(snapshot(null), null);
+
+  const { parseFeed, latestPosts } = await import("../lib/feed.js");
+  const posts = await latestPosts(5);
+  assert.equal(posts.length, 2, "an item without a link is dropped");
+  assert.equal(posts[0].title, "The Three-Page Deep Dive: Topicus");
+  assert.equal(posts[0].date, "2026-12-11");
+  assert.equal(posts[0].summary, "Four questions, three pages. What Topicus earns for its owners & what it costs.");
+  assert.deepEqual(parseFeed("not xml"), []);
+  const out = {}; const res = { setHeader() {}, status(c) { out.code = c; return this; }, json(b) { out.body = b; } };
+  await (await import("../api/health.js")).default({ query: { feed: "1" } }, res);
+  assert.equal(out.code, 200); assert.equal(out.body.posts.length, 2, "front page feed comes from /api/health?feed=1");
+  console.log("Front page checks passed.");
 }
