@@ -1,4 +1,4 @@
-import { chart, fundamentals } from "../lib/yahoo.js";
+import { chart, fundamentals, profile } from "../lib/yahoo.js";
 import { history as edgarHistory } from "../lib/edgar.js";
 import { buildCompany, tradingCurrency } from "../lib/build.js";
 
@@ -7,10 +7,11 @@ export default async function handler(req, res) {
   if (!/^[A-Z0-9][A-Z0-9.\-=^]{0,14}$/.test(symbol)) return res.status(400).json({ error: "bad_symbol" });
   try {
     const usListing = !symbol.includes(".");
-    const [c, fund, edgarRows] = await Promise.all([
+    const [c, fund, edgarRows, prof] = await Promise.all([
       chart(symbol),
       fundamentals(symbol).catch(() => ({})),
       usListing ? edgarHistory(symbol) : Promise.resolve([]),
+      profile(symbol).catch(() => null),
     ]);
     if (!c) return res.status(404).json({ error: "not_found" });
 
@@ -20,7 +21,7 @@ export default async function handler(req, res) {
         .map((s) => s?.[s.length - 1]?.currency).find(Boolean) || trade;
     const fxChart = fin !== trade ? await chart(`${fin}${trade}=X`).catch(() => null) : null;
 
-    const payload = buildCompany({ symbol, chart: c, fund, edgarRows, fxChart });
+    const payload = buildCompany({ symbol, chart: c, fund, edgarRows, fxChart, profile: prof });
     res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
     res.status(200).json(payload);
   } catch (e) {
