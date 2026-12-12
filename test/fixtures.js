@@ -29,6 +29,8 @@ export const routes = {
     series("trailingCashDividendsPaid", "USD", [["2026-09-30", -8.5e7]], "TTM"),
     series("annualDilutedAverageShares", "USD", sh(21.19e6)),
     series("quarterlyOrdinarySharesNumber", "USD", [["2026-09-30", 21.19e6]], "3M"),
+    series("annualDilutedEPS", "USD", [["2022-12-31", 24.18], ["2023-12-31", 14.6], ["2024-12-31", 34.48], ["2025-12-31", 24.15]]),
+    series("trailingDilutedEPS", "USD", [["2026-09-30", 27.3]], "TTM"),
     { meta: { symbol: ["CSU.TO"], type: ["annualCapitalExpenditure"] } },
   ] } },
   // US company with a 4-for-1 split in June 2024; Yahoo history is restated,
@@ -85,6 +87,15 @@ export function mockFetch(url) {
   }
   if (u.includes("apewisdom.io")) return json({ pages: 1, results: [{ ticker: "MSFT", mentions: "240", mentions_24h_ago: "160", rank: 8 }, { ticker: "NVDA", mentions: "1900", mentions_24h_ago: "2100", rank: 1 }] });
   if (u.includes("api.stocktwits.com")) return u.includes("MSFT") ? json({ symbol: { symbol: "MSFT", watchlist_count: 520000 } }) : json({}, 403);
+  if (u.includes("stooq.com/q/l/")) {
+    const q = decodeURIComponent((u.match(/[?&]s=([^&]+)/) || [])[1] || "");
+    return q === "splt.us" ? Promise.resolve(new Response("Symbol,Date,Close\nSPLT.US,2026-11-12,121.5\n")) : Promise.resolve(new Response("Symbol,Date,Close\n" + q.toUpperCase() + ",N/D,N/D\n"));
+  }
+  if (u.includes("torghattencapital.substack.com/feed")) return Promise.resolve(new Response(`<?xml version="1.0"?><rss><channel><title>Torghatten Capital</title>
+<item><title><![CDATA[The Three-Page Deep Dive: Topicus]]></title><link>https://torghattencapital.substack.com/p/topicus</link><pubDate>Fri, 11 Dec 2026 07:00:00 GMT</pubDate><description><![CDATA[<p>Four questions, three pages. What Topicus earns for its owners &amp; what it costs.</p>]]></description></item>
+<item><title>Why FCFA2S, not free cash flow</title><link>https://torghattencapital.substack.com/p/fcfa2s</link><pubDate>Sat, 05 Dec 2026 07:00:00 GMT</pubDate><description>Serial acquirers.</description></item>
+<item><title>No link here</title><pubDate>Sat, 01 Dec 2026 07:00:00 GMT</pubDate></item>
+</channel></rss>`, { status: 200 }));
   if (u.includes("company_tickers.json")) return json(routes["company_tickers.json"]);
   let m = u.match(/companyconcept\/CIK\d+\/us-gaap\/(\w+)\.json/);
   if (m) return edgar[m[1]] ? json(edgar[m[1]]) : json({}, 404);

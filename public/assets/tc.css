@@ -51,12 +51,8 @@ button,input,select{font:inherit;color:inherit}
 .tc-brand svg{height:40px;width:auto;display:block;margin-left:-4px;max-width:62vw}
 .tc-corner{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
 .tc-corner:hover{border-color:var(--ink);color:var(--ink)}
-.tc-nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;font-size:14px}
 .tc-lock{width:9px;height:11px;margin-left:5px;vertical-align:-1px;opacity:.75}
 .tc-member .tc-lock{display:none}
-.tc-nav a{color:var(--muted);text-decoration:none;padding-bottom:2px;border-bottom:2px solid transparent}
-.tc-nav a:hover{color:var(--ink)}
-.tc-nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--glow)}
 
 .intro .eyebrow{display:block;margin-bottom:18px}
 .intro h1{font-size:clamp(34px,8.5vw,56px);max-width:15ch;line-height:1.05}
@@ -117,3 +113,52 @@ footer p+p{margin-top:8px}
 .glow-num{color:var(--glow);text-shadow:0 0 18px rgba(var(--glow-rgb),.55),0 0 48px rgba(var(--glow-rgb),.25)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:440px){.tc-brand svg{height:32px;max-width:54vw}.tc-corner{font-size:12px;padding:4px 10px}}
+
+/* platform shell: grouped sidebar on desktop, drawer on small screens */
+:root{--side:248px}
+body.tc-app{padding-left:var(--side);transition:padding-left .2s}
+body.tc-app.tc-collapsed{--side:72px}
+.tc-side{position:fixed;inset:0 auto 0 0;width:var(--side);display:flex;flex-direction:column;gap:4px;padding:18px 12px 14px;
+  background:rgba(5,10,22,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-right:1px solid var(--line);
+  z-index:30;overflow-y:auto;overflow-x:hidden;transition:width .2s,transform .25s}
+.tc-side .tc-brand{padding:0 6px 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.tc-side .tc-brand svg{height:34px;max-width:100%;margin:0}
+.tc-mark{display:none}
+.tc-nav2{display:flex;flex-direction:column;gap:2px;flex:1}
+.tc-group{display:flex;flex-direction:column;gap:2px}
+.tc-glabel{font:600 10.5px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);padding:18px 10px 7px;white-space:nowrap}
+.tc-item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;border:0;background:none;width:100%;text-align:left;
+  color:var(--muted);text-decoration:none;font:500 14.5px/1.2 var(--body);white-space:nowrap;cursor:pointer;position:relative}
+.tc-item:hover{background:var(--surface-2);color:var(--ink)}
+.tc-item[aria-current="page"]{background:rgba(var(--ia),.14);color:var(--ink);box-shadow:inset 2px 0 0 rgb(var(--ia))}
+.tc-ico{width:20px;height:20px;flex:none;color:rgb(var(--ia,157,200,255));opacity:.9}
+.tc-item .tc-lock{margin-left:auto}
+.tc-foot{display:flex;flex-direction:column;gap:2px;padding-top:10px;margin-top:8px;border-top:1px solid var(--line)}
+.tc-collapse .tc-ico{transition:transform .2s}
+.tc-mbar{display:none}
+.tc-scrim{display:none}
+@media(min-width:900px){
+  .tc-top.tc-mbar,.tc-mbar{display:none}
+  .tc-collapsed .tc-wordmark,.tc-collapsed .tc-label,.tc-collapsed .tc-lock,.tc-collapsed .tc-glabel span{display:none}
+  .tc-collapsed .tc-mark{display:block}
+  .tc-collapsed .tc-side{padding-left:10px;padding-right:10px}
+  .tc-collapsed .tc-side .tc-brand{padding:0 0 14px}
+  .tc-collapsed .tc-side .tc-brand svg{height:26px;width:100%}
+  .tc-collapsed .tc-item{justify-content:center;padding:10px 0}
+  .tc-collapsed .tc-glabel{padding:10px 0 4px;border-top:1px solid var(--line);margin-top:8px;height:1px;overflow:hidden}
+  .tc-collapsed .tc-group:first-of-type .tc-glabel{border-top:0}
+  .tc-collapsed .tc-collapse .tc-ico{transform:rotate(180deg)}
+}
+@media(max-width:899px){
+  body.tc-app{padding-left:0}
+  .tc-side{width:280px;transform:translateX(-100%);box-shadow:0 0 60px rgba(0,0,0,.6)}
+  .tc-open .tc-side{transform:none}
+  .tc-collapse{display:none}
+  .tc-scrim{display:block;position:fixed;inset:0;z-index:25;background:rgba(3,6,14,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+  .tc-open .tc-scrim{opacity:1;pointer-events:auto}
+  .tc-mbar{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .tc-mbar .tc-brand svg{height:32px;max-width:60vw}
+  .tc-menu{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  .tc-menu .tc-ico{color:var(--ink);width:22px;height:22px}
+}
+@media(min-width:900px){main{padding-top:36px}}

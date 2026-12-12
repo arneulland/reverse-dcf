@@ -10,29 +10,51 @@ const { history } = await import("../lib/edgar.js");
 const { buildCompany } = await import("../lib/build.js");
 
 // --- the model, taken straight from the page --------------------------------
-const html = readFileSync(new URL("../public/reverse-dcf/index.html", import.meta.url), "utf8");
-const src = html.match(/<script id="model">([\s\S]*?)<\/script>/)[1];
+const src = readFileSync(new URL("../public/assets/model.js", import.meta.url), "utf8");
 const mod = { exports: {} };
 vm.runInNewContext(src, { module: mod, Math, isFinite });
-const { impliedGrowth, scenarioReturn, futurePrice } = mod.exports;
+const M = mod.exports;
+const { presentValue, impliedGrowth, returnIf, priceAt, multipleAt, yearsPriced, trendGrowth, historyStats, baseCheck } = M;
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: got ${a}, want ${b}`);
 
-// Constellation Software write-up: US$2,387 a share, US$91.74 FCFA2S, no payout.
-const P = 2387, F = 91.74, fx = 3385 / 2387;
-near(P / F, 26.0, 0.05, "multiple");
-near(impliedGrowth(P, F, 0.09, 20, 10, 0), 0.119, 0.002, "priced-in growth (~12%)");
-near(scenarioReturn(P, F, 0.08, 18, 10, 0), 0.04, 0.005, "bear return (~4%)");
-near(scenarioReturn(P, F, 0.13, 22, 10, 0), 0.11, 0.005, "base return (~11%)");
-near(scenarioReturn(P, F, 0.17, 25, 10, 0), 0.16, 0.006, "bull return (~16%)");
-near(futurePrice(F, 0.08, 18, 10) * fx, 5060, 15, "bear price C$");
-near(futurePrice(F, impliedGrowth(P, F, 0.09, 20, 10, 0), 20, 10) * fx, 8010, 15, "priced-in price C$");
-near(futurePrice(F, 0.13, 22, 10) * fx, 9720, 15, "base price C$");
-near(futurePrice(F, 0.17, 25, 10) * fx, 15630, 20, "bull price C$");
-// round trip with dividends: the implied growth must earn exactly the required return
-const g = impliedGrowth(100, 5, 0.1, 15, 10, 0.4);
-near(scenarioReturn(100, 5, g, 15, 10, 0.4), 0.1, 1e-6, "round trip with payout");
-assert.ok(g < impliedGrowth(100, 5, 0.1, 15, 10, 0), "dividends lower the growth needed");
-assert.equal(impliedGrowth(100, -2, 0.1, 15, 10, 0), null, "negative FCF has no answer");
+// With 3% growth from day one and everything paid out, the model is a plain perpetuity.
+near(presentValue(1, 0.03, 0.09, 1, 10), 1.03 / 0.06, 1e-9, "3% forever, all paid out = (1+g)/(r-g)");
+near(multipleAt(0.03, 0.09, 1), 1.03 / 0.06, 1e-9, "multiple then is the steady-state multiple");
+// Round trips: the implied growth earns exactly the required return, with and without payout.
+for (const pay of [0, 0.23, 0.8]) {
+  const g = impliedGrowth(429.56, 11.7, 0.09, pay, 10);
+  near(returnIf(429.56, 11.7, g, pay, 10), 0.09, 1e-6, "round trip, payout " + pay);
+  near(priceAt(11.7, g, 0.09, pay, 10) / (11.7 * Math.pow(1 + g, 10)), multipleAt(g, 0.09, pay), 1e-9, "price then = multiple x cash flow then");
+}
+// Higher required return needs more growth; more years at high growth need less.
+assert.ok(impliedGrowth(100, 4, 0.10, 0.3) > impliedGrowth(100, 4, 0.08, 0.3), "higher return needs more growth");
+assert.ok(impliedGrowth(100, 4, 0.09, 0.3, 15) < impliedGrowth(100, 4, 0.09, 0.3, 5), "a longer runway needs less growth a year");
+assert.equal(impliedGrowth(100, -2, 0.1, 0), null, "negative cash flow has no answer");
+// Years priced: growing at exactly the implied rate for 10 years is what the price pays for.
+{
+  const g = impliedGrowth(400, 10, 0.09, 0.2, 10);
+  near(yearsPriced(400, 10, g, 0.09, 0.2).years, 10, 0.05, "years priced at the implied growth = 10");
+  assert.equal(yearsPriced(400, 10, 0.02, 0.09, 0.2), null, "no answer when growth is below the fade rate");
+}
+// Trend growth ignores the order of noise and recovers a clean rate.
+near(trendGrowth([0, 1, 2, 3, 4].map((t) => ({ t, v: 5 * Math.pow(1.12, t) }))), 0.12, 1e-9, "trend of a clean 12% series");
+{
+  // Visa-like: two weak early years pull a first-to-last rate around far more than the trend.
+  const v = [2.54, 2.11, 3.63, 5.29, 5.33, 4.38, 6.64, 8.37, 9.45, 9.21, 10.97, 11.43];
+  const rows = v.map((ps, i) => ({ year: 2015 + i, date: `${2015 + i}-09-30`, ps, total: ps * 2, shares: 2 }));
+  const h = historyStats(rows);
+  assert.equal(h.from, 2016, "uses the last ten years");
+  near(h.cagr, 0.160, 0.005, "Visa-like ten-year trend");
+  near(h.recent.cagr, 0.106, 0.005, "last five years");
+  assert.equal(h.pace, h.recent.cagr, "the verdict uses the slower pace");
+  near(h.shares, 0, 1e-9, "flat share count");
+}
+assert.equal(historyStats([{ year: 2024, date: "2024-12-31", ps: 1 }, { year: 2025, date: "2025-12-31", ps: 2 }]), null, "too few years");
+// Starting point checks.
+assert.equal(baseCheck([2.59, 2.19, 2.25, 1.10, 1.23], 1.23).kind, "low", "Coca-Cola 2025: one-off payments");
+assert.equal(baseCheck([1, 1.2, 0.8, 1, 1.1], 3).kind, "high", "a cyclical at the top");
+assert.equal(baseCheck([41.7, 40.3, 54.7, 69.5, 79.4], 79.4, 0.16), null, "a fast grower is not a peak");
+assert.equal(baseCheck([2.59, 2.19, 2.25, 2.4, 2.3], 2.2), null, "a normal year is not flagged");
 
 // --- data assembly ----------------------------------------------------------
 const hits = await search("constellation");
@@ -42,7 +64,9 @@ async function company(symbol, withEdgar) {
   const [c, fund, edgarRows] = await Promise.all([chart(symbol), fundamentals(symbol), withEdgar ? history(symbol) : []]);
   const fin = fund.annualFreeCashFlow.at(-1).currency;
   const fxChart = fin !== c.meta.currency ? await chart(`${fin}${c.meta.currency}=X`) : null;
-  return buildCompany({ symbol, chart: c, fund, edgarRows, fxChart });
+  const { lastClose } = await import("../lib/stooq.js");
+  const stooq = await lastClose(symbol, c.meta.currency);
+  return buildCompany({ symbol, chart: c, fund, edgarRows, fxChart, stooq });
 }
 const csu = await company("CSU.TO", false);
 assert.equal(csu.currency, "CAD"); assert.equal(csu.finCurrency, "USD");
@@ -52,6 +76,33 @@ assert.equal(csu.annual.length, 4);
 assert.ok(csu.annual.every((r) => r.price > 0 && r.fx > 1.1), "year-end price and fx present");
 assert.equal(csu.ttm.dividends, 8.5e7, "dividends are positive");
 
+// Visa-style filer: SEC years have cash flow but no share count (tagged per share class).
+{
+  const [c, fund] = await Promise.all([chart("SPLT"), fundamentals("SPLT")]);
+  const real = await history("SPLT");
+  const old = real.filter((r) => r.date < fund.annualFreeCashFlow[0].date.slice(0, 4) + "-01-01");
+  const noShares = real.map((r) => ({ ...r, shares: null }));
+  if (noShares.length) {
+    const b = buildCompany({ symbol: "SPLT", chart: c, fund, edgarRows: noShares });
+    assert.ok(b.annual.length >= fund.annualFreeCashFlow.length, "rows without share counts do not drop Yahoo years");
+    if (b.annual.length > fund.annualFreeCashFlow.length) {
+      assert.ok(b.warnings.includes("shares_estimated") && b.sharePace, "estimated share counts are flagged");
+      const est = b.annual.filter((r) => r.sharesEst), known = b.annual.filter((r) => !r.sharesEst);
+      assert.ok(est.length && est.every((r) => r.shares > 0), "estimated years get a share count");
+      // rolled back at the known pace: the oldest estimate sits on the known trend
+      const pace = b.sharePace.pace;
+      const yrs = (Date.parse(known[0].date) - Date.parse(est[0].date)) / (365.25 * 864e5);
+      near(est[0].shares, known[0].shares / Math.pow(1 + pace, yrs), 1, "share estimate follows the known pace");
+    }
+  }
+  {
+    const { isFinancial } = await import("../lib/build.js");
+    assert.equal(isFinancial({ industry: "Banks - Diversified" }), true);
+    assert.equal(isFinancial({ industry: "Insurance - Life" }), true);
+    assert.equal(isFinancial({ industry: "Credit Services" }), false, "Visa and Mastercard are not banks");
+    assert.equal(isFinancial(null), false);
+  }
+}
 const sp = await company("SPLT", true);
 assert.deepEqual(sp.sources, ["yahoo", "edgar"]);
 assert.equal(sp.annual[0].year, 2014); assert.equal(sp.annual.length, 12);
@@ -69,9 +120,6 @@ assert.equal(gap.annual[0].year, 2019, "history starts after the gap");
 
 console.log("All checks passed.");
 
-// CSU screenshot case: 12% required, 18x exit, price 3,492, FCF/share 188.57.
-near(impliedGrowth(3492, 188.57, 0.12, 18, 10, 0), 0.1232, 0.0005, "no dividend");
-near(impliedGrowth(3492, 188.57, 0.12, 18, 10, 0.03), 0.1213, 0.0006, "actual 3% payout");
 console.log("Payout checks passed.");
 
 // --- attention score ---------------------------------------------------------
@@ -474,97 +522,161 @@ console.log("Payout checks passed.");
   console.log("Kelly checks passed. Lifco example", (lifco.final * 100).toFixed(1) + "%, Hims & Hers example", (hims.final * 100).toFixed(1) + "%.");
 }
 
-// --- Shelf Compass -------------------------------------------------------------------
+// --- Shelf Compass (the Next Read app, copied from arneulland/next-read) ----------------
 {
   const read = (f) => readFileSync(new URL("../public/books/" + f, import.meta.url), "utf8");
-  const ctx = { module: { exports: {} }, Math };
-  vm.runInNewContext(read("shelf.js"), ctx);
-  const { SHELF } = ctx.module.exports;
-  const mb = { exports: {} };
-  vm.runInNewContext(read("index.html").match(/<script id="model">([\s\S]*?)<\/script>/)[1], { module: mb, Math });
-  const { match, pick, rank, reasons, weight, era, len, authorKey } = mb.exports;
-  assert.ok(SHELF.length >= 60, "a real shelf: " + SHELF.length);
-  const titles = new Set();
-  for (const b of SHELF) {
-    assert.ok(b.t && b.a && b.s && b.s.length > 60, "complete: " + b.t);
-    assert.ok(!titles.has(b.t), "no duplicates: " + b.t); titles.add(b.t);
-    assert.ok(b.y >= 1900 && b.y <= 2026 && b.pg >= 100 && b.pg <= 1000 && [1, 2, 3].includes(b.r), "year, pages, rating: " + b.t);
-    for (const k of ["L", "T", "F", "N", "P"]) assert.ok(b[k] >= 0 && b[k] <= 100, k + " in range: " + b.t);
-    assert.ok(b.V === null || (b.V >= 0 && b.V <= 100), "V in range or null: " + b.t);
+  const ctx = { module: { exports: {} }, Math, Object, String, Number, Array, JSON };
+  const load = (f) => { const m = { exports: {} }; vm.runInNewContext(read(f), { ...ctx, module: m }); return m.exports; };
+  const { GENRES, CURATORS, TAGS, BOOKS } = load("books.js");
+  const M = load("model.js");
+  // tc-text.js adds to TEXT from i18n.js, so run them in one context
+  const tctx = { module: { exports: {} }, Object };
+  vm.runInNewContext(read("i18n.js") + "\n" + read("tc-text.js"), tctx);
+  const { TEXT } = tctx.module.exports;
+  assert.ok(BOOKS.length >= 400, "a real shelf: " + BOOKS.length);
+  const ids = new Set();
+  for (const b of BOOKS) {
+    assert.ok(b.id && !ids.has(b.id), "unique id: " + b.id); ids.add(b.id);
+    assert.ok(b.t && b.a && b.s && b.y && b.pg > 50, "complete: " + b.t);
+    assert.ok(b.g.every((g) => GENRES[g] && GENRES[g].k === b.k), "genres: " + b.t);
+    assert.ok((b.tg || []).every((k) => TAGS[k]), "hashtags: " + b.t);
+    for (const [cid, src] of b.by || []) assert.ok(CURATORS.some((c) => c.id === cid && c.src[src]), "curator: " + b.t);
   }
-  assert.equal(weight(50), 0); assert.equal(weight(54), 0, "small nudges don't count"); assert.equal(weight(0), 1); assert.equal(weight(100), 1);
-  assert.ok(era(1934) < 15 && era(2023) > 95 && len(140) === 0 && len(960) === 100);
-  // no preferences: the essentials lead
-  const none = pick(SHELF, {}, [], 5);
-  assert.equal(none.length, 5); assert.ok(none.every((r) => r.b.r === 3 && r.fit === null));
-  // beginners get short, friendly books
-  const beg = pick(SHELF, { L: 0, G: 0 }, [], 5);
-  assert.ok(beg.every((r) => r.b.L <= 30 && r.b.pg <= 320), "beginner picks: " + beg.map((r) => r.b.t));
-  // quality investors don't get deep value
-  const q = pick(SHELF, { V: 0, L: 70 }, [], 5);
-  assert.ok(q.every((r) => r.b.V !== null && r.b.V <= 40), "quality picks: " + q.map((r) => r.b.t));
-  assert.ok(reasons(q[0]).includes("Quality and growth"), "reason names the slider");
-  // psychology fans get psychology
-  assert.ok(pick(SHELF, { N: 100 }, [], 5).every((r) => r.b.N >= 80));
-  // one book per author, and books already read are skipped
-  const mind = pick(SHELF, { N: 90, P: 90 }, [], 8);
-  assert.equal(new Set(mind.map((r) => authorKey(r.b))).size, mind.length, "one per author");
-  const skipFirst = pick(SHELF, { N: 90, P: 90 }, [mind[0].b.t], 5);
-  assert.ok(!skipFirst.some((r) => r.b.t === mind[0].b.t), "read book is left out");
-  // a book that sits exactly on the sliders matches perfectly
-  const b0 = SHELF[0];
-  near(match(b0, { L: b0.L, T: b0.T, F: b0.F, N: b0.N, V: b0.V, P: b0.P }).fit, 1, 1e-12, "perfect fit");
-  assert.equal(rank(SHELF, {}).length, SHELF.length);
-  console.log("Shelf Compass checks passed:", SHELF.length, "books.");
+  // every text has both languages, including the Torghatten ones
+  for (const k of Object.keys(TEXT.en)) assert.ok(k in TEXT.no, "Norwegian text for " + k);
+  for (const k of ["docTitle", "eyebrow", "h1a", "h1b", "footFrom", "foot", "foot2"]) assert.ok(TEXT.en[k] && TEXT.no[k], "Torghatten text " + k);
+  assert.ok(/Torghatten/.test(TEXT.en.docTitle) && !/Next Read/.test(TEXT.en.foot + TEXT.no.foot), "Torghatten names in the title and footer");
+  // the page has every element app.js looks for
+  const html = read("index.html"), app = read("app.js");
+  for (const [, id] of app.matchAll(/\$\("(\w+)"\)/g)) assert.ok(html.includes('id="' + id + '"') || app.includes('id="' + id + '"'), "index.html has #" + id);
+  for (const [, k] of html.matchAll(/data-t(?:-aria)?="(\w+)"/g)) assert.ok(k in TEXT.en, "text for data-t " + k);
+  for (const f of ["books.js", "covers.js", "i18n.js", "tc-text.js", "model.js", "app.js", "books.css"]) assert.ok(html.includes("/books/" + f), "index.html loads " + f);
+  // model: the blank slate mixes, sliders matter, a consultant gets improvement books
+  assert.equal(M.weight(50), 0); assert.equal(M.weight(100), 1);
+  const blank = M.pick(M.rank(BOOKS, {}, "2026-12-11"), { n: 25, spread: true, mixKinds: true });
+  assert.equal(blank.length, 25); assert.equal(new Set(blank.map((r) => M.authorKey(r.b))).size, 25, "one book per author");
+  const nf = M.filter(BOOKS, { kind: "n" });
+  const consult = M.pick(M.rank(nf, {}, "x", "consult"), { n: 25, spread: true });
+  assert.ok(consult.filter((r) => r.b.g.some((g) => ["consult", "improve", "change"].includes(g))).length >= 10, "consultant picks: " + consult.map((r) => r.b.t));
+  const lean = M.pick(M.rank(M.filter(BOOKS, { genres: ["improve"] }), {}, "x", "consult"), { n: 25 });
+  assert.ok(lean.some((r) => r.b.id === "the-toyota-way"), "The Toyota Way is among the improvement books");
+  const light = M.pick(M.rank(M.filter(BOOKS, { kind: "f" }), { W: 0, D: 0 }, "x"), { n: 5, spread: true });
+  assert.ok(light.every((r) => r.b.k === "f" && r.b.W <= 40 && r.b.D <= 35), "light, easy novels");
+  const first = M.pick(M.rank(BOOKS, { U: 100 }, "x"), { n: 5 });
+  assert.ok(!M.pick(M.rank(BOOKS, { U: 100 }, "x"), { n: 5, read: [first[0].b.id] }).some((r) => r.b.id === first[0].b.id), "read books are left out");
+  assert.equal(M.filter(BOOKS, { cur: ["buffett"] }).length, CURATORS.find((c) => c.id === "buffett").n);
+  console.log("Shelf Compass checks passed:", BOOKS.length, "books.");
 }
 
-// --- book covers ---------------------------------------------------------------------
+// --- access ---------------------------------------------------------------------------
 {
-  const C = await import("../lib/covers.js");
-  assert.equal(C.norm("The Outsiders: Eight Unconventional CEOs"), "outsiders");
-  assert.equal(C.norm("Thinking, Fast and Slow"), "thinking fast and slow");
-  assert.equal(C.norm("The great crash, 1929"), "great crash 1929");
-  assert.equal(C.surname("Warren Buffett, edited by Lawrence Cunningham"), "Buffett");
-  assert.equal(C.surname("Adam Smith (George Goodman)"), "Smith");
-  assert.equal(C.surname("Fred Schwed Jr."), "Schwed");
-  const docs = [
-    { title: "The Outsiders", author_name: ["S. E. Hinton"], cover_i: 1, edition_count: 300 },
-    { title: "Summary of The Outsiders", author_name: ["Someone"], cover_i: 2, edition_count: 3 },
-    { title: "The Outsiders", author_name: ["William N. Thorndike"], cover_i: 3, edition_count: 9 },
-    { title: "The Outsiders", author_name: ["William Thorndike"], cover_i: 4, edition_count: 12 },
-  ];
-  assert.equal(C.pickOpenLibrary(docs, "The Outsiders", "William Thorndike"), "https://covers.openlibrary.org/b/id/4-L.jpg", "right author, most editions");
-  assert.equal(C.pickOpenLibrary([{ title: "7 Powers: The Foundations of Business Strategy", author_name: ["Hamilton Helmer"], cover_i: 7 }], "7 Powers", "Hamilton Helmer"), "https://covers.openlibrary.org/b/id/7-L.jpg", "subtitle in the title");
-  assert.equal(C.pickOpenLibrary([{ title: "Valuation", author_name: ["Tim Koller"] }], "Valuation", "Tim Koller"), null, "no cover id");
-  assert.equal(C.pickGoogle([{ volumeInfo: { title: "Shoe Dog", imageLinks: { thumbnail: "http://books.google.com/x?id=1&edge=curl" } } }], "Shoe Dog"), "https://books.google.com/x?id=1");
-  // the endpoint redirects, falls back to Google, and says so when nothing is found
-  const realFetch = globalThis.fetch;
-  const call = async (q) => { const out = { h: {} }; const res = { setHeader(k, v) { out.h[k] = v; }, status(c) { out.code = c; return res; }, json(b) { out.body = b; } }; const { default: h } = await import("../api/search.js"); await h({ query: { cover: "1", ...q } }, res); return out; };
-  globalThis.fetch = async (u) => String(u).includes("openlibrary") ? new Response(JSON.stringify({ docs: [{ title: "Shoe Dog", author_name: ["Phil Knight"], cover_i: 42 }] })) : new Response("{}", { status: 500 });
-  let r = await call({ t: "Shoe Dog", a: "Phil Knight" });
-  assert.equal(r.code, 302); assert.equal(r.h.Location, "https://covers.openlibrary.org/b/id/42-L.jpg");
-  globalThis.fetch = async (u) => String(u).includes("openlibrary") ? new Response("down", { status: 503 }) : new Response(JSON.stringify({ items: [{ volumeInfo: { title: "Shoe Dog", imageLinks: { thumbnail: "http://g/x" } } }] }));
-  r = await call({ t: "Shoe Dog", a: "Phil Knight" });
-  assert.equal(r.code, 302); assert.equal(r.h.Location, "https://g/x", "Google fallback");
-  globalThis.fetch = async () => new Response(JSON.stringify({ docs: [], items: [] }));
-  r = await call({ t: "Nothing", a: "Nobody" });
-  assert.equal(r.code, 404);
-  assert.equal((await call({})).code, 400);
-  globalThis.fetch = realFetch;
   // the new pages are members only
   const { gate, makeSession } = await import("../lib/access.js");
   const env = { ACCESS_SECRET: "s" }, req = (p, s) => new Request("https://x.test" + p, { headers: s ? { cookie: "tc_member=" + s.value } : {} });
   const member = await makeSession("s", { kind: "member", email: "m@example.com", exp: Date.now() + 864e5 });
-  for (const p of ["/kelly", "/books", "/books/shelf.js"]) assert.equal((await gate(req(p), env)).status, 302, p + " needs a member");
-  // the Kelly sizer is admin-only until it's released
-  const envA = { ACCESS_SECRET: "s", ADMIN_EMAIL: "boss@example.com" };
-  const adminS = await makeSession("s", { kind: "admin", email: "boss@example.com", exp: Date.now() + 864e5 });
-  assert.equal(await gate(req("/kelly", adminS), envA), null, "admin can open the Kelly sizer");
-  assert.equal((await gate(req("/api/search?cover=1&t=x"), env)).status, 401);
-  assert.equal((await gate(req("/kelly", member), envA)).status, 302, "members can't open the Kelly sizer yet");
-  for (const p of ["/books", "/api/search?cover=1"]) assert.equal(await gate(req(p, member), env), null, p + " open to members");
+  for (const p of ["/kelly", "/books", "/books/books.js", "/books/app.js"]) assert.equal((await gate(req(p), env)).status, 302, p + " needs a member");
+  assert.equal((await gate(req("/api/search?q=x"), env)).status, 401);
+  for (const p of ["/kelly", "/books", "/books/books.js", "/api/search?q=x"]) assert.equal(await gate(req(p, member), env), null, p + " open to members");
   const mw = readFileSync(new URL("../middleware.js", import.meta.url), "utf8");
   for (const p of ['"/kelly"', '"/books/:path*"']) assert.ok(mw.includes(p), "middleware matches " + p);
   assert.ok(readdirSync(new URL("../api/", import.meta.url)).length <= 11, "11 functions at most, so middleware still fits the Hobby plan's 12");
-  console.log("Cover and access checks passed.");
+  console.log("Access checks passed.");
+}
+
+// --- serial acquirers and the earnings measure -------------------------------
+{
+  const { acquirerFor, ACQUIRERS } = await import("../lib/acquirers.js");
+  const a = acquirerFor("csu.to");
+  assert.ok(a.serial && a.fcfa2s, "Constellation is a serial acquirer with FCFA2S data");
+  assert.equal(a.fcfa2s.rows.at(-1).fcfa2s, 1683e6, "FY2025 FCFA2S, US$ million as reported");
+  near(a.fcfa2s.rows.at(-1).fcfa2s / a.fcfa2s.rows.at(-1).shares, 79.4, 0.1, "CSU FCFA2S per share 2025");
+  const cagr = Math.pow((1683 / 559), 1 / 7) - 1;
+  near(cagr, 0.17, 0.005, "CSU FCFA2S growth 2018 to 2025 is about 17%");
+  assert.ok(acquirerFor("LIFCO-B.ST").serial && !acquirerFor("LIFCO-B.ST").fcfa2s, "flagged without data");
+  assert.ok(!acquirerFor("MSFT").serial, "ordinary companies aren't flagged");
+  for (const [sym, e] of Object.entries(ACQUIRERS)) {
+    const yrs = e.rows.map((r) => r.year);
+    assert.ok(yrs.every((y, i) => i === 0 || y === yrs[i - 1] + 1), sym + " years are consecutive");
+    assert.ok(e.rows.every((r) => r.v > 0 && r.shares > 0), sym + " has positive figures");
+  }
+  // Topicus reports in euros and trades in Canadian dollars; the page converts.
+  assert.equal(ACQUIRERS["TOI.V"].currency, "EUR");
+
+  const csu2 = await company("CSU.TO", false);
+  assert.equal(csu2.serial, true);
+  assert.equal(csu2.fcfa2s.currency, "USD");
+  assert.equal(csu2.fcfa2s.rows.length, 8);
+  assert.ok(Date.parse(csu2.monthly[0][0]) <= Date.parse("2018-02-01"), "price history reaches back to the first FCFA2S year");
+  assert.equal(csu2.annual.at(-1).eps, 24.15, "annual earnings per share");
+  assert.equal(csu2.ttm.eps, 27.3, "trailing earnings per share");
+  const sp2 = await company("SPLT", false);
+  assert.equal(sp2.serial, false); assert.equal(sp2.fcfa2s, null);
+  console.log("Serial acquirer checks passed.");
+}
+
+// --- second-source checks ---------------------------------------------------
+{
+  const { crossCheck } = await import("../lib/verify.js");
+  const { stooqSymbol, parseQuote } = await import("../lib/stooq.js");
+  assert.equal(stooqSymbol("MSFT", "USD"), "msft.us");
+  assert.equal(stooqSymbol("BRK-B", "USD"), "brk-b.us");
+  assert.equal(stooqSymbol("SAP.DE", "EUR"), "sap.de");
+  assert.equal(stooqSymbol("CSU.TO", "CAD"), null, "Toronto isn't covered by Stooq");
+  assert.equal(stooqSymbol("KOG.OL", "NOK"), null);
+  assert.deepEqual(parseQuote("Symbol,Date,Close\nMSFT.US,2026-12-11,412.5\n"), { date: "2026-12-11", close: 412.5 });
+  assert.equal(parseQuote("Symbol,Date,Close\nXX.US,N/D,N/D\n"), null);
+
+  const good = crossCheck({ price: 100, stooq: { date: "2026-12-11", close: 100.8 }, overlap: [{ date: "2025-12-31", yahoo: 4.4e9, edgar: 4.35e9 }], internal: [{ date: "2025-12-31", reported: 4.4e9, derived: 4.4e9 }] });
+  assert.equal(good.status, "ok"); assert.deepEqual(good.sources, ["Stooq", "SEC EDGAR"]);
+  const badPrice = crossCheck({ price: 100, stooq: { date: "2026-12-11", close: 90 } });
+  assert.equal(badPrice.status, "warn", "an 11% price gap is flagged");
+  const badFcf = crossCheck({ price: 100, overlap: [{ date: "2024-12-31", yahoo: 3.9e9, edgar: 3.0e9 }] });
+  assert.equal(badFcf.status, "warn", "a 30% cash flow gap is flagged");
+  assert.equal(badFcf.items[0].year, 2024);
+  const alone = crossCheck({ price: 100, internal: [{ date: "2025-12-31", reported: 1e9, derived: 1.001e9 }] });
+  assert.equal(alone.status, "single", "internal consistency alone doesn't count as a second source");
+  assert.equal(crossCheck({ price: 100, internal: [{ date: "2025-12-31", reported: 1e9, derived: 1.3e9 }] }).status, "warn", "broken Yahoo fields are flagged");
+
+  const csu3 = await company("CSU.TO", false);
+  assert.equal(csu3.check.status, "single", "Toronto has no second price source and no SEC filings");
+  const sp3 = await company("SPLT", true);
+  assert.ok(sp3.check.items.some((i) => i.id === "price" && i.ok), "SPLT price matches Stooq");
+  assert.ok(sp3.check.items.filter((i) => i.id === "fcf").length >= 1, "SPLT cash flow is compared with SEC filings");
+  console.log("Second-source check passed.");
+}
+
+// --- front page: snapshot and feed ---------------------------------------------
+{
+  const { snapshot } = mod.exports;
+  const csu4 = await company("CSU.TO", false);
+  const sn = snapshot(csu4);
+  assert.equal(sn.basis, "fcfa2s");
+  near(sn.hist.cagr, 0.1636, 0.001, "CSU FCFA2S per share trend 2018-2025");
+  near(sn.hist.recent.cagr, 0.1372, 0.001, "CSU last five years");
+  near(sn.priced, 0.1302, 0.001, "CSU priced-in growth");
+  near(sn.ret, 0.093, 0.001, "CSU return if the slower pace repeats");
+  assert.equal(sn.verdict, "same", "9.3% against 9% required is fair");
+  near(sn.mult, 30.1, 0.1, "snapshot multiple");
+  const sp4 = snapshot(await company("SPLT", false));
+  assert.equal(sp4.basis, "fcf"); assert.ok(sp4.priced != null && sp4.hist, "ordinary company uses free cash flow");
+  assert.equal(snapshot(null), null);
+
+  const { parseFeed, latestPosts } = await import("../lib/feed.js");
+  const posts = await latestPosts(5);
+  assert.equal(posts.length, 2, "an item without a link is dropped");
+  assert.equal(posts[0].title, "The Three-Page Deep Dive: Topicus");
+  assert.equal(posts[0].date, "2026-12-11");
+  assert.equal(posts[0].summary, "Four questions, three pages. What Topicus earns for its owners & what it costs.");
+  assert.deepEqual(parseFeed("not xml"), []);
+  const out = {}; const res = { setHeader() {}, status(c) { out.code = c; return this; }, json(b) { out.body = b; } };
+  await (await import("../api/health.js")).default({ query: { feed: "1" } }, res);
+  assert.equal(out.code, 200); assert.equal(out.body.posts.length, 2, "front page feed comes from /api/health?feed=1");
+  // Low-base check: Coca-Cola's reported FCF per share was cut by one-off payments (2021-25 from StockAnalysis).
+  const { lowBase } = mod.exports;
+  const ko = lowBase([2.59, 2.19, 2.25, 1.10, 1.23], 1.23);
+  assert.ok(ko && Math.abs(ko.median - 2.19) < 1e-9 && ko.below > 0.4, "KO-style one-off year is flagged against the median");
+  assert.equal(lowBase([2.59, 2.19, 2.25, 2.4, 2.3], 2.2), null, "a normal year is not flagged");
+  assert.equal(lowBase([1, 2], 0.1), null, "too little history: no flag");
+  assert.equal(lowBase([2, 2, 2, 2, 2], -1), null, "negative base is handled elsewhere");
+  console.log("Front page checks passed.");
 }

@@ -4,7 +4,7 @@ Torghatten Capital's tool platform. Each tool is one page under `public/`:
 
 | Page | Tool |
 |---|---|
-| `/` | Hub with links to every tool. Old reverse DCF links (`/?t=CSU.TO`) redirect to `/reverse-dcf`. |
+| `/` | Front page: compact tiles grouped like the sidebar. Old reverse DCF links (`/?t=CSU.TO`) redirect to `/reverse-dcf`. |
 | `/reverse-dcf` | Members only. Works backwards from a share price to the free cash flow growth it assumes |
 | `/attention` | Members only. Attention score: how much a stock is talked about, 1 to 100 |
 | `/diversification` | Members only. Diversification simulator: how much edge concentration needs |
@@ -12,11 +12,17 @@ Torghatten Capital's tool platform. Each tool is one page under `public/`:
 | `/moat` | Members only. Moat test (Dorsey, 7 Powers) and 12-question checklist, saved in the browser |
 | `/compounding` | Members only. Compounding calculator, the web version of `Compounding.xlsx` |
 | `/kelly` | Members only. Kelly sizer: position size from the odds, after a reality check on overconfidence, fragility and portfolio size |
-| `/books` | Members only. Shelf Compass: eight sliders pick five books from a curated shelf in `public/books/shelf.js` |
+| `/books` | Members only. Shelf Compass: the [Next Read](https://github.com/arneulland/next-read) book finder, with 500+ books, roles, topics, recommenders and six sliders |
 
-Shared look and header live in `public/assets/tc.css` and `public/assets/tc.js`.
-To add a tool, add `public/<name>/index.html`, load those two files, and add a
-link in `TOOLS` in `tc.js` and a card in `public/index.html`.
+Shared look and navigation live in `public/assets/tc.css` and `public/assets/tc.js`.
+`tc.js` holds the tool registry (`TOOLS` and `GROUPS`). The grouped sidebar and the tiles on
+the front page both read it, so a new tool is:
+
+1. Add `public/<name>/index.html` with `<div id="tc-top" data-nav></div>` and the two shared files.
+2. Add one entry to `TOOLS` in `tc.js` (name, group, icon, accent colour, one-line description).
+3. Add the path to `GATED` in `lib/access.js` and to the matcher in `middleware.js`.
+
+On screens under 900px the sidebar becomes a drawer. On wider screens it can be collapsed to icons.
 
 ## Attention score
 
@@ -42,10 +48,22 @@ a permanent 80% loss. Then it bets a fraction of Kelly and caps one position at 
 
 ## Shelf Compass
 
-Books live in `public/books/shelf.js`, one line each with six scores from 0 to 100, the year, the
-page count and a short summary. To add a book, add a line. Covers come from `/api/search?cover=1&t=…&a=…`
-(`lib/covers.js`; it shares the search function because the Hobby plan allows 12 functions), which looks the book up on Open Library, then Google Books, and redirects to the
-image; the redirect is cached at the edge for 30 days. If neither has a cover, the page draws one.
+Shelf Compass is the same app as [Next Read](https://github.com/arneulland/next-read), in the Members' Corner look.
+These five files in `public/books/` are copies of the files with the same names in that repository, and
+aren't edited here: `books.js` (the catalog), `covers.js` (the chosen covers), `i18n.js` (English and
+Norwegian text), `model.js` (the matching) and `app.js` (the page).
+
+What differs on this site lives in two files of its own:
+
+- `tc-text.js` replaces a few texts, such as the page title and the footer.
+- `books.css` is Next Read's layout in the night palette.
+
+To bring in new books or changes from Next Read, copy the five files over again and run `npm test`. The
+test checks the catalog, that every text has a Norwegian version, and that `index.html` has every element
+`app.js` looks for. If Next Read's `index.html` gains new elements, add them to `public/books/index.html` too.
+
+Covers come from Open Library: `covers.js` holds a checked cover for most books, and the page looks up the
+rest in the visitor's browser.
 
 # Reverse DCF
 
@@ -109,14 +127,39 @@ To switch to a paid provider later, replace the three functions in
 
 ## The model
 
-Value today = dividends received over N years + the price in year N, both
-discounted at the required return. The price in year N is free cash flow per
-share in that year times the exit multiple. The app sets value equal to today's
-price and solves for growth. Buybacks aren't a cash flow in the model, because
-they already show up as growth per share.
+All maths is in `public/assets/model.js`, shared by the Reverse DCF page and the front page.
 
-Free cash flow is cash from operations minus capital expenditure. Acquisition
-spending isn't deducted.
+Value today = dividends you collect + everything after, discounted at the return you require:
+
+1. **Years 1 to N (10):** cash flow per share grows at g. The company pays out its current dividend share of it. Buybacks aren't payout: they show up as faster growth per share, in the forecast and in the track record, so they aren't counted twice.
+2. **Years N+1 to N+10:** growth fades in a straight line to 3%, and the payout rises to 100%, because a business that grows slowly no longer needs its cash.
+3. **After that:** 3% a year forever, all paid out, worth `(1+3%)/(r-3%)` times cash flow.
+
+The page solves for g. There's no exit multiple to guess: the multiple the stock would trade at in year N is an output, shown against the multiples it has traded at before. The only input is the required return (default 9%); years of growth (5 to 15) and stock-based pay sit under "Fine-tune".
+
+Free cash flow is cash from operations minus capital expenditure, minus stock-based pay where the data has it. Acquisition spending isn't deducted.
+
+### Track record and verdict
+
+- **Trend growth**, not first-to-last: the slope of a log-linear fit through up to ten fiscal years (`historyStats()`). One odd year at either end moves it a little, not a lot. Needs four positive years over three years or more, and a positive latest year.
+- **Last five years**, when there are at least eight years, so a change of pace shows.
+- **Business vs share count:** per-share growth split into growth in total cash flow and the change in the share count (buybacks or dilution).
+- **Verdict:** the return you'd earn at today's price if the company keeps the slower of its ten-year and five-year pace (`returnIf()`), against the return you require. Within one point counts as fair.
+- **Years priced:** how many years of growth at that pace the price pays for before the fade (`yearsPriced()`), capped at 30.
+
+### Starting point
+
+`baseCheck()` compares the starting figure with the median of the last five years. More than 35% below it is a likely one-off (Coca-Cola's 2024 IRS deposit and 2025 fairlife payment); well above it, allowing for normal growth, is a likely cyclical peak. Either way the page offers a one-click "use the typical year".
+
+### Measures by company type
+
+- **Serial acquirers** with company-reported FCFA2S open on it (`lib/acquirers.js`).
+- **Banks and insurers** (industry from Yahoo search) open on earnings, because their cash flow mixes in customers' money. Visa and Mastercard ("Credit Services") are not treated as banks.
+- **Everyone else** opens on free cash flow after stock-based pay.
+
+### Missing SEC share counts
+
+Some filers (Visa) tag share counts per share class, so SEC years have cash flow but no share count. Those years get an estimate: the oldest known count rolled back at the pace of the known years (capped at 5% a year), flagged as `shares_estimated` and shown on the page. The share-count trend only uses real counts.
 
 ## Member access
 
@@ -139,3 +182,36 @@ Saving commits the JSON file to GitHub, and Vercel redeploys in a minute or two.
 - Optional: `GITHUB_REPO` (default `arneulland/reverse-dcf`) and `GITHUB_BRANCH` (default `main`).
 
 Locally, run the dev server with `ACADEMY_LOCAL_WRITE=1` to save to disk instead.
+
+## Measures: free cash flow, earnings and FCFA2S
+
+The page lets you choose what the price is compared with.
+
+- **Free cash flow** and **Earnings** (diluted EPS) come from Yahoo.
+- **FCFA2S** (free cash flow available to shareholders) is the company's own non-IFRS measure, used by
+  Constellation Software, Topicus and Lumine. Yahoo doesn't carry it, so the figures live in
+  `lib/acquirers.js` and are copied from each company's annual results release. Those three open on FCFA2S.
+  Other serial acquirers (Lifco, Addtech, Indutrade, Lagercrantz, Halma, Roper, TransDigm) show a warning instead.
+
+To add a company, add an entry to `ACQUIRERS` with its reporting currency, the yearly FCFA2S in millions and the
+weighted average shares the company uses for per-share figures. Use the figure as shown in the latest release that
+includes the year. Check that the currency matches Yahoo's financial currency for the ticker, or the page won't offer it.
+
+### FCFA2S data
+
+| Company | Years | Source |
+|---|---|---|
+| Constellation Software (US$m) | 2018 to 2025 | Annual results releases for FY2019, FY2020, FY2022, FY2024 and FY2025 and the Q4 2025 MD&A. Shares: 21.2m as reported |
+| Topicus.com (EUR m) | 2022 to 2025 | Joint Constellation/Topicus releases for FY2022, FY2023 and FY2025. Per share uses basic weighted shares. 2022 is the 54.5 shown in the FY2023 release (the FY2022 release said 54.2) |
+| Lumine Group (US$m) | 2022 to 2025 | Releases for FY2023 and FY2025. The share count rose from about 73m to about 256m in 2024, so growth is only measured from 2024 |
+
+These are manual copies. Check them against the next release before quoting them.
+
+## Members' front page
+
+`public/index.html` is the portal home. A member types a company and gets a one-screen snapshot: what you pay, what the price assumes, what the company has delivered, a verdict and a data-check chip. Next-step buttons carry the ticker to the other tools.
+
+- **Shared model.** `public/assets/model.js` holds the reverse-DCF maths and `snapshot(data)`. The Reverse DCF page and the front page both load it, so the two never disagree. `test/run.js` loads the same file.
+- **Watchlist and Start here.** Stored in this browser only (`tc-watch`, `tc-watch-cache`, `tc-steps` in `localStorage`). Verdicts refresh on every visit. Cross-device lists need a database and are not built yet.
+- **Newsletter feed.** `GET /api/health?feed=1` returns the latest Substack posts (`lib/feed.js`, cached 30 minutes). It lives in `health.js` because the Hobby plan caps the project at 12 functions and `middleware.js` counts as one.
+- **Non-members.** The lookup is disabled and points to `/join`. The gated APIs stay gated.
