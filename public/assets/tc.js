@@ -14,7 +14,7 @@
     { href: "/reverse-dcf", name: "Reverse DCF", group: "analyse", icon: "reverse", accent: "blue", desc: "What is the price really assuming? Work back from the share price to the growth it needs.", members: true },
     { href: "/moat", name: "Moat test", group: "analyse", icon: "shield", accent: "teal", desc: "Does it have a moat? Wide, narrow or none, plus twelve questions.", members: true },
     { href: "/attention", name: "Attention score", group: "analyse", icon: "pulse", accent: "lavender", desc: "How loud is the crowd? One score from 1 to 100.", members: true },
-    { href: "/kelly", name: "Kelly sizer", group: "portfolio", icon: "pie", accent: "cyan", desc: "How big should the bet be? Position size, corrected for overconfidence.", members: true },
+    { href: "/kelly", name: "Kelly sizer", group: "portfolio", icon: "pie", accent: "cyan", desc: "How big should the bet be? Position size, corrected for overconfidence.", members: true, admin: true, soon: true },
     { href: "/diversification", name: "Diversification", group: "portfolio", icon: "grid", accent: "gold", desc: "How many stocks should you own? Simulated decades.", members: true },
     { href: "/compounding", name: "Compounding", group: "portfolio", icon: "trend", accent: "coral", desc: "Let time do the work. What saving and a steady return add up to.", members: true },
     { href: "/held", name: "Would you have held?", group: "mind", icon: "hourglass", accent: "rose", desc: "Every big fall in the best stocks, and what selling would have cost.", members: true },

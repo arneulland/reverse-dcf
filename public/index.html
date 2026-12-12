@@ -132,6 +132,9 @@ a.academy:hover{box-shadow:0 14px 48px rgba(var(--ia),.16);border-color:rgba(var
 .tile h3{font-size:20px}
 .tile p{color:var(--muted);font-size:14px;line-height:1.45}
 .tile .tc-lock{position:absolute;right:16px;top:18px;opacity:.55}
+.tile.soon{cursor:default;opacity:.8}
+.tile.soon:hover{border-color:var(--line);box-shadow:none}
+.tile .soontag{align-self:flex-start;margin-top:4px;font-size:11.5px;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .soon{margin-top:22px;padding:14px 18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:14px}
 </style>
 </head>
@@ -220,6 +223,10 @@ a.academy:hover{box-shadow:0 14px 48px rgba(var(--ia),.16);border-color:rgba(var
     if (!tools.length) return;
     var sec = document.createElement("div");
     sec.innerHTML = '<div class="sec"><h2>' + g.label + '</h2></div><div class="tools">' + tools.map(function (t) {
+      // Tools that aren't released yet show as "To be released"; the admin gets a link (see /api/me below).
+      if (t.soon) return '<a class="tile soon" data-soon="' + t.href + '" aria-disabled="true" style="--ia:' + TC.accent[t.accent] + '">' +
+        '<div class="head">' + TC.icon(t.icon) + "<h3>" + t.name + "</h3></div><p>" + t.desc + "</p>" +
+        '<span class="soontag">To be released</span></a>';
       return '<a class="tile" href="' + t.href + '" style="--ia:' + TC.accent[t.accent] + '">' +
         (t.members ? TC.lock : "") +
         '<div class="head">' + TC.icon(t.icon) + "<h3>" + t.name + "</h3></div><p>" + t.desc + "</p></a>";
@@ -259,7 +266,7 @@ const BASE_NOTE = { low: "The latest year looks unusually low, so the price may 
 const BADGE = { less: "Asks less than it has delivered", same: "In line with history", more: "Asks more than it has delivered", none: "Not enough history" };
 
 // ---- state ------------------------------------------------------------------------
-let member = false, current = null;
+let member = false, isAdmin = false, current = null;
 let watch = store.get("tc-watch", []);
 let cache = store.get("tc-watch-cache", {});
 let steps = store.get("tc-steps", {});
@@ -319,7 +326,7 @@ function drawSnap(s, data) {
   const q = "?t=" + encodeURIComponent(s.symbol);
   box.append(el("div", { class: "next" },
     el("a", { class: "main", href: "/reverse-dcf" + q, "data-step": "compare" }, "Open the Reverse DCF \u2192"),
-    el("a", { href: "/kelly" + q }, "Size the position"),
+    isAdmin ? el("a", { href: "/kelly" + q }, "Size the position") : null,
     el("a", { href: "/attention" + q }, "How loud is the crowd?"),
     el("a", { href: "/held" + q }, "Would you have held?"),
   ));
@@ -437,6 +444,9 @@ async function drawFeed() {
 // ---- boot -------------------------------------------------------------------------
 fetch("/api/me").then((r) => r.json()).then((me) => {
   if (me.admin) {
+    isAdmin = true;
+    // The admin can open unreleased tools (the Kelly sizer) before members do.
+    document.querySelectorAll("[data-soon]").forEach((a) => { a.href = a.dataset.soon; a.classList.remove("soon"); a.removeAttribute("aria-disabled"); a.querySelector(".soontag").textContent = "Admin preview"; });
     const c = $("academyCard");
     c.href = "/academy"; c.classList.remove("building"); c.removeAttribute("aria-disabled");
     $("acTag").hidden = true;
