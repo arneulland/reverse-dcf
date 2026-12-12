@@ -194,3 +194,15 @@ These are manual copies. Check them against the next release before quoting them
 ## One-off check
 
 `lowBase()` in `public/assets/model.js` flags a starting free cash flow (or earnings) per share that is more than 35% below the median of the last five positive years. The Reverse DCF page then shows a notice with a one-click "use the typical year" fix. It exists because one-off payments distort the answer: Coca-Cola's reported FCF was $4.7bn in 2024 (a $6.0bn IRS deposit) and $5.3bn in 2025 (a $6.1bn fairlife payment) against about $11bn underlying, which makes the price look like it assumes mid-teens growth. A second data source cannot catch this, because every source reports the same distorted number. The median is a conservative proxy, not the company's own adjusted figure.
+
+## One assumption
+
+The page asks for one number, the return you want (default 9%). Everything else is a rule:
+
+- **Years:** 10.
+- **Exit multiple:** growth fades to 3% a year forever after year 10, which is worth `(1+3%)/(r-3%)` times cash flow (`exitMultiple()` in `public/assets/model.js`), and never more than today's multiple. It follows the return slider until you change it.
+- **Payout:** taken from the company's dividends in the data.
+- **Your-view rows:** history, and three points either side. They start from the data, not from a guess.
+- Years, multiple, payout and stock-based compensation sit under "Fine-tune".
+
+Filers that tag share counts per share class (Visa) have SEC years without a share count. Those years hold the oldest share count we have and the page is warned (`shares_held_constant`). This understates per-share growth if the company bought back stock.

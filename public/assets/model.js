@@ -28,6 +28,14 @@ function scenarioReturn(price, f0, g, m, n, payout) {
   if (!(price > 0) || !(f0 > 0) || !(m > 0)) return null;
   return bisect((r) => presentValue(f0, g, r, m, n, payout) - price, -0.9, 5);
 }
+// The exit multiple is not a free choice: after the forecast, growth is assumed to fade to
+// `gT` a year forever, which is worth (1+gT)/(r-gT) times cash flow. It never exceeds
+// today's multiple, so the model does not count on the stock being re-rated upwards.
+const TERMINAL_GROWTH = 0.03;
+function exitMultiple(r, mult) {
+  const steady = (1 + TERMINAL_GROWTH) / Math.max(r - TERMINAL_GROWTH, 0.02);
+  return Math.round(mult > 0 ? Math.min(steady, mult) : steady);
+}
 function futurePrice(f0, g, m, n) { return f0 * Math.pow(1 + g, n) * m; }
 function cagr(a, b, years) { return a > 0 && b > 0 && years > 0 ? Math.pow(b / a, 1 / years) - 1 : null; }
 
@@ -45,8 +53,8 @@ function lowBase(hist, now) {
 }
 
 // ---- Snapshot: the short version of the Reverse DCF page ------------------------
-// Same defaults the page opens with: 9% required return, 10 years, an exit multiple
-// at 80% of today's (between 8x and 25x). Used by the front page and the watchlist.
+// Same defaults the page opens with: 9% required return, 10 years, and the exit multiple
+// from exitMultiple() above. Used by the front page and the watchlist.
 // Serial acquirers with FCFA2S data use it; everyone else uses free cash flow.
 function snapshot(d, o) {
   o = o || {};
@@ -77,7 +85,7 @@ function snapshot(d, o) {
   const lb = basis === "fcfa2s" ? null : lowBase(rows.map((x) => x.ps), f0 != null ? f0 / d.fx : null);
   const mult = f0 > 0 ? d.price / f0 : null;
   const pay = d.ttm && d.ttm.dividends && total > 0 ? clamp(Math.round((d.ttm.dividends / total) * 100) / 100, 0, 1) : 0;
-  const m = mult ? clamp(Math.round(mult * 0.8), 8, 25) : 18;
+  const m = exitMultiple(r, mult);
   const g = mult ? impliedGrowth(d.price, f0, r, m, n, pay) : null;
   let verdict = "none";
   if (hist && g != null) { const diff = g - hist.cagr; verdict = Math.abs(diff) < 0.02 ? "same" : diff < 0 ? "less" : "more"; }
@@ -86,4 +94,4 @@ function snapshot(d, o) {
     hist, priced: g, verdict, check: d.check ? d.check.status : null, serial: !!d.serial, lowBase: !!lb,
   };
 }
-if (typeof module !== "undefined") module.exports = { presentValue, impliedGrowth, scenarioReturn, futurePrice, cagr, snapshot, lowBase };
+if (typeof module !== "undefined") module.exports = { presentValue, impliedGrowth, scenarioReturn, futurePrice, cagr, snapshot, lowBase, exitMultiple };
